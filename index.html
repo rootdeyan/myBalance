@@ -624,7 +624,7 @@
     .kb-open .dday { height: 60px; }
     .form-error { min-height: 1.3em; margin-top: 10px; font-size: .84rem; font-weight: 500; color: var(--expense); text-align: center; }
     .sheet-actions { display: flex; gap: 10px; margin-top: 6px; }
-    #tx-form .sheet-actions {
+    #tx-form .sheet-actions, #rec-form .sheet-actions {
       position: sticky; bottom: 0; z-index: 2;
       margin: 6px calc(-1 * var(--pad)) 0; padding: 14px var(--pad) calc(22px + env(safe-area-inset-bottom));
       background: linear-gradient(transparent, var(--surface-solid) 14px);
@@ -664,6 +664,9 @@
     .confirm-body { text-align: center; color: var(--text2); font-size: .92rem; line-height: 1.5; margin: 8px 0 20px; overflow-wrap: anywhere; }
 
     .kb-open .sheet-inner { padding-bottom: 14px; }
+    #rec-sheet .sheet-inner { padding-bottom: 0; }
+    /* while typing, keep only the form so it fits above the keyboard */
+    .kb-open #rec-sheet :is(.rec-help, .rec-list) { display: none; }
     .kb-open .sheet-head { padding: 6px 0 10px; }
     .kb-open .seg { height: 44px; }
     .kb-open .amount-field { padding-top: 10px; }
