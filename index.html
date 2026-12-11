@@ -1482,16 +1482,17 @@ const UI = {
       </details>`;
   },
 
-  /* monthly payments in the order they come: "Netflix · in 5 days · 16.12.26" */
+  /* monthly payments due in the next 7 days, soonest first: "Netflix · in 5 days · 16.12.26" */
   upcomingCard() {
-    if (!Recurring.list.length) return '';
     const today = new Date().setHours(0, 0, 0, 0), p = n => String(n).padStart(2, '0');
-    const items = Recurring.list.map(r => ({ r, ts: Recurring.next(r) })).sort((a, b) => a.ts - b.ts);
+    const items = Recurring.list.map(r => { const ts = Recurring.next(r); return { r, ts, days: Math.round((new Date(ts).setHours(0, 0, 0, 0) - today) / 864e5) }; })
+      .filter(x => x.days <= 7).sort((a, b) => a.ts - b.ts);
+    if (!items.length) return '';
     const total = items.reduce((s, x) => s + x.r.amt, 0);
     return `<section class="up-card" aria-label="Upcoming payments">
-        <div class="up-head"><span class="stat-label">Upcoming payments</span><small>${this.money(total, '-')} a month</small></div>
-        <ul class="up-list">${items.map(({ r, ts }) => {
-          const d = new Date(ts), days = Math.round((new Date(ts).setHours(0, 0, 0, 0) - today) / 864e5);
+        <div class="up-head"><span class="stat-label">Upcoming payments</span><small>${this.money(total, '-')} in 7 days</small></div>
+        <ul class="up-list">${items.map(({ r, ts, days }) => {
+          const d = new Date(ts);
           const when = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
           return `<li class="up-item"><div class="up-main"><div class="up-name">${this.esc(r.desc)}</div>
             <div class="up-when${days <= 3 ? ' soon' : ''}">${when} · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}</div></div>
