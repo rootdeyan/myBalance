@@ -258,20 +258,18 @@
     .sv-row.total dt { color: var(--text); font-weight: 600; }
     .sv-row.total dd { color: var(--income); font-weight: 700; }
     .save-note { padding: 4px 14px 14px; font-size: .75rem; line-height: 1.5; color: var(--text2); }
-    .plan-card { margin-top: 10px; padding: 14px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-    .plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .plan-head small { font-size: .72rem; color: var(--text2); text-align: right; }
-    .plan-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .plan-tile { min-width: 0; padding: 10px; border-radius: var(--r); background: var(--income-dim); display: flex; flex-direction: column; gap: 2px; }
-    .plan-tile span { font-size: .7rem; color: var(--text2); }
-    .plan-tile b { font-size: .92rem; color: var(--income); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .plan-extra { margin-top: 10px; font-size: .8rem; line-height: 1.45; color: var(--text2); }
-    .plan-extra b { color: var(--primary); }
-    .plan-sub { margin: 14px 0 8px; }
-    .plan-tips { list-style: none; display: grid; gap: 8px; }
-    .plan-tips li { position: relative; padding-left: 16px; font-size: .82rem; line-height: 1.45; color: var(--text); }
-    .plan-tips li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
-    .enter .plan-card { animation: rise .7s var(--ease-out) .6s backwards; }
+    .up-card { margin-top: 10px; padding: 14px 14px 6px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .up-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .up-head small { font-size: .78rem; font-weight: 600; color: var(--text2); white-space: nowrap; }
+    .up-list { list-style: none; }
+    .up-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+    .up-item + .up-item { border-top: 1px solid var(--border); }
+    .up-main { flex: 1; min-width: 0; }
+    .up-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .up-when { font-size: .76rem; color: var(--text2); margin-top: 2px; }
+    .up-when.soon { color: var(--carry); font-weight: 600; }
+    .up-amt { font-weight: 700; color: var(--expense); white-space: nowrap; }
+    .enter .up-card { animation: rise .7s var(--ease-out) .6s backwards; }
     .enter .save-card { animation: rise .7s var(--ease-out) .5s backwards; }
     .eye-btn {
       position: relative; width: 36px; height: 36px; margin: -8px 0; border-radius: 10px;
@@ -519,7 +517,7 @@
 
     /* segmented control with a sliding pill */
     .seg {
-      --count: 2; --n: 0;
+      --count: 2; --n: 0; touch-action: pan-y;
       position: relative; display: grid; grid-template-columns: repeat(var(--count), 1fr);
       height: 52px; padding: 4px; border-radius: 16px; background: var(--card);
     }
@@ -1209,9 +1207,10 @@ const Formatter = {
   bgn(eur) {
     return this.num(eur * CONFIG.EUR_TO_BGN);
   },
-  /* 1234.5 → "1 234.50" (display only; backups keep plain numbers) */
+  /* 1234.5 → "1.234,50" (display only; backups keep plain numbers) */
   num(n) {
-    return Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const [i, d] = Math.abs(n).toFixed(2).split('.');
+    return `${i.replace(/\B(?=(\d{3})+$)/g, '.')},${d}`;
   },
   parseAmount(str) {
     // phones in many locales type a comma as the decimal separator
@@ -1419,11 +1418,12 @@ const UI = {
           <span class="hero-month">${ICONS.cal}${this.esc(Formatter.monthLabel(ck))}</span>
         </div>
         <div class="hero-amount${Math.abs(balance) >= 100000 ? ' long' : ''}" data-count="${balance}" data-key="bal" data-sign="auto" data-big="1">${this.moneyBig(balance)}</div>
-        <div class="hero-bgn">≈ ${Formatter.bgn(balance)} BGN</div>
+        <div class="hero-bgn">≈ ${balance < 0 ? "−" : ""}${Formatter.bgn(balance)} BGN</div>
         ${meter}
       </div>
       <div class="stats${stats.length === 3 ? ' three' : ''}">${stats.map((h, n) => n === stats.length - 1 && n % 2 === 0 ? h.replace('class="stat ', 'class="stat wide ') : h).join('')}</div>
-      ${ck === Formatter.getMonthKey() && (income > 0 || Object.values(STATE.months).some(m => m.tx.some(t => t.salary))) ? this.savingsCard(this.savings(ck, cm, balance)) + this.planCard(this.plan(ck)) : ''}`;
+      ${ck === Formatter.getMonthKey() && (income > 0 || Object.values(STATE.months).some(m => m.tx.some(t => t.salary))) ? this.savingsCard(this.savings(ck, cm, balance)) : ''}
+      ${ck === Formatter.getMonthKey() ? this.upcomingCard() : ''}`;
 
     this.animateNumbers(el);
     const fill = el.querySelector('.meter-fill');
@@ -1482,48 +1482,21 @@ const UI = {
       </details>`;
   },
 
-  /* preview at the pace of the last 3 months, and tips taken from your own entries */
-  plan(ck) {
-    const ks = Object.keys(STATE.months).filter(k => k < ck && STATE.months[k].tx.length).sort().slice(-3);
-    if (!ks.length) return null;
-    const n = ks.length, key = t => t.desc.trim().toLowerCase(), num = Formatter.num;
-    const inc = ks.reduce((s, k) => s + STATE.months[k].income, 0) / n;
-    const exp = ks.reduce((s, k) => s + STATE.months[k].expense, 0) / n;
-    const monthly = Math.max(0, Math.floor(inc * 0.9 - exp));   // what is left each month, keeping the 10% buffer
-    const fixed = new Set(Recurring.list.map(r => r.desc.trim().toLowerCase()));
-    const by = {}, small = { n: 0, sum: 0 }, cur = {};
-    ks.forEach(k => STATE.months[k].tx.forEach(t => {
-      if (t.type !== 'expense') return;
-      if (!fixed.has(key(t))) (by[key(t)] ||= { name: t.desc, sum: 0 }).sum += t.amt;
-      if (t.amt < 15) { small.n++; small.sum += t.amt; }
-    }));
-    (STATE.months[ck]?.tx || []).forEach(t => { if (t.type === 'expense') cur[key(t)] = (cur[key(t)] || 0) + t.amt; });
-    const tips = [];
-    const over = Object.entries(cur).filter(([d]) => by[d]).map(([d, v]) => [d, v - by[d].sum / n])
-      .filter(([d, x]) => x >= Math.max(20, by[d].sum / n * 0.25)).sort((a, b) => b[1] - a[1])[0];
-    if (over) tips.push({ text: `<b>${this.esc(by[over[0]].name)}</b> is already ${num(over[1])} € above your usual this month. Go easy on it until payday.`, gain: 0 });
-    const top = Object.values(by).sort((a, b) => b.sum - a.sum)[0];
-    if (top && top.sum / n >= 30) {
-      const g = Math.floor(top.sum / n * 0.15);
-      tips.push({ text: `<b>${this.esc(top.name)}</b> is your biggest spend, about ${num(top.sum / n)} € a month. Spending 15% less saves ${g} € a month.`, gain: g });
-    }
-    if (small.n / n >= 6) {
-      const g = Math.floor(small.sum / n / 2);
-      tips.push({ text: `About ${Math.round(small.n / n)} small buys under 15 € a month add up to ${num(small.sum / n)} €. Half as many saves ${g} € a month.`, gain: g });
-    }
-    if (monthly) tips.push({ text: `Add a Saving of ${monthly} € right on payday, so it moves before it gets spent.`, gain: 0 });
-    const subs = Recurring.list.reduce((s, r) => s + r.amt, 0);
-    if (subs) tips.push({ text: `Monthly payments cost ${num(subs)} € a month, ${num(subs * 12)} € a year. Cancel any you no longer use.`, gain: 0 });
-    return { n, monthly, tips: tips.slice(0, 4), extra: tips.reduce((s, t) => s + t.gain, 0) };
-  },
-  planCard(pl) {
-    if (!pl) return '';
-    const num = Formatter.num, tile = (label, v) => `<div class="plan-tile"><span>${label}</span><b>${num(v)} €</b></div>`;
-    return `<section class="plan-card" aria-label="Savings preview">
-        <div class="plan-head"><span class="stat-label">Savings preview</span><small>at your pace of the last ${pl.n} month${pl.n > 1 ? 's' : ''}</small></div>
-        <div class="plan-tiles">${tile('Each month', pl.monthly)}${tile('In 6 months', pl.monthly * 6)}${tile('In 1 year', pl.monthly * 12)}</div>
-        ${pl.extra ? `<p class="plan-extra">With the tips below: <b>+${num(pl.extra)} € a month</b>, ${num(pl.extra * 12)} € more a year.</p>` : ''}
-        ${pl.tips.length ? `<div class="stat-label plan-sub">Ways to save more</div><ul class="plan-tips">${pl.tips.map(t => `<li>${t.text}</li>`).join('')}</ul>` : ''}
+  /* monthly payments in the order they come: "Netflix · in 5 days · 16.12.26" */
+  upcomingCard() {
+    if (!Recurring.list.length) return '';
+    const today = new Date().setHours(0, 0, 0, 0), p = n => String(n).padStart(2, '0');
+    const items = Recurring.list.map(r => ({ r, ts: Recurring.next(r) })).sort((a, b) => a.ts - b.ts);
+    const total = items.reduce((s, x) => s + x.r.amt, 0);
+    return `<section class="up-card" aria-label="Upcoming payments">
+        <div class="up-head"><span class="stat-label">Upcoming payments</span><small>${this.money(total, '-')} a month</small></div>
+        <ul class="up-list">${items.map(({ r, ts }) => {
+          const d = new Date(ts), days = Math.round((new Date(ts).setHours(0, 0, 0, 0) - today) / 864e5);
+          const when = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+          return `<li class="up-item"><div class="up-main"><div class="up-name">${this.esc(r.desc)}</div>
+            <div class="up-when${days <= 3 ? ' soon' : ''}">${when} · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}</div></div>
+            <span class="up-amt">${this.money(r.amt, '-')}</span></li>`;
+        }).join('')}</ul>
       </section>`;
   },
 
@@ -1533,8 +1506,8 @@ const UI = {
     return `${s}${Formatter.num(v)} €`;
   },
   moneyBig(v) {
-    const [int, dec] = Formatter.num(v).split('.');
-    return `${v < 0 ? '−' : ''}${int}<span class="cents">.${dec}</span><span class="cur"> €</span>`;
+    const [int, dec] = Formatter.num(v).split(',');
+    return `${v < 0 ? '−' : ''}${int}<span class="cents">,${dec}</span><span class="cur"> €</span>`;
   },
 
   /* Count each figure up from its last shown value (or 0 on first load) */
@@ -1702,7 +1675,7 @@ const UI = {
     const t = STATE.months[monthKey]?.tx[idx];
     if (!t) return;
     $('desc').value = t.desc;
-    $('amount').value = t.amt.toFixed(2);
+    $('amount').value = t.amt.toFixed(2).replace('.', ',');
     this.updateTypeSelect(t.salary ? 'salary' : t.type);
     STATE.editing = { monthKey, idx };
     this.syncForm();
@@ -2233,6 +2206,17 @@ document.querySelectorAll('#type-seg .seg-btn').forEach(b => b.addEventListener(
   UI.updateTypeSelect(b.dataset.type);
   UI.renderSuggest();
 }));
+/* slide a finger across a segmented control to switch, no tap needed */
+document.querySelectorAll('.seg').forEach(seg => {
+  let on = false;
+  seg.addEventListener('pointerdown', () => { on = true; });
+  seg.addEventListener('pointermove', e => {
+    if (!on) return;
+    const b = [...seg.querySelectorAll('.seg-btn')].find(x => { const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+    if (b && b.getAttribute('aria-checked') !== 'true') { b.click(); buzz(4); }
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => seg.addEventListener(t, () => { on = false; }));
+});
 $('suggest').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
