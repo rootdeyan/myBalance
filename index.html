@@ -10,7 +10,7 @@
   <title>RTDN | myBalance €</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'><defs><linearGradient id='g' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='%235b3df5'/><stop offset='1' stop-color='%2300d68f'/></linearGradient></defs><rect width='56' height='56' rx='16' fill='%23131b2a'/><rect x='13' y='32' width='8' height='14' rx='3' fill='url(%23g)'/><rect x='24' y='22' width='8' height='24' rx='3' fill='url(%23g)'/><rect x='35' y='10' width='8' height='36' rx='3' fill='url(%23g)'/></svg>">
   <style>
     /* ══════════ TOKENS ══════════ */
@@ -172,9 +172,9 @@
     .brand-euro { color: var(--income); margin-left: .18em; }
     .brand-sub, .mini-bal {
       grid-area: 2 / 1; display: flex; align-items: center; gap: 7px;
-      font-family: 'Roboto Mono', monospace; font-size: .72rem; color: var(--text2);
+      font-size: .72rem; color: var(--text2);
       white-space: nowrap; overflow: hidden; margin-top: 2px;
-      transition: opacity .3s, transform .4s var(--ease-out);
+      transition: opacity .3s, transform .4s var(--ease-out), filter .35s var(--ease-out);
     }
     .brand-tag { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: .66rem; letter-spacing: 2.4px; color: var(--text3); }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--income); animation: livePulse 2s ease-out infinite; }
@@ -238,6 +238,35 @@
     }
     .enter .hero::after { animation: sweep 1.6s var(--ease-out) .5s; }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .hero-left { display: flex; align-items: center; gap: 6px; }
+    /* balance stays blurred until the eye is tapped; never saved, so it is hidden again on every visit */
+    .hero-amount, .hero-bgn, .save-amt { transition: filter .35s var(--ease-out); }
+    .bal-hidden :is(.hero-amount, .hero-bgn, .mini-bal, .save-amt, .save-break dd) { filter: blur(10px); user-select: none; }
+    .save-break dd { transition: filter .35s var(--ease-out); }
+    .save-card { margin-top: 10px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .save-card summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; border-radius: inherit; }
+    .save-card summary::-webkit-details-marker { display: none; }
+    .save-ico { background: var(--income-dim); color: var(--income); }
+    .save-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .save-amt { font-size: 1.15rem; font-weight: 700; color: var(--income); margin-top: 2px; }
+    .save-how { font-size: .8rem; font-weight: 600; color: var(--primary); }
+    .save-card[open] .save-how { color: var(--text2); }
+    .save-break { padding: 0 14px; }
+    .sv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: .85rem; }
+    .sv-row dt { color: var(--text2); }
+    .sv-row dd { font-weight: 600; color: var(--text); white-space: nowrap; }
+    .sv-row.total dt { color: var(--text); font-weight: 600; }
+    .sv-row.total dd { color: var(--income); font-weight: 700; }
+    .save-note { padding: 4px 14px 14px; font-size: .75rem; line-height: 1.5; color: var(--text2); }
+    .enter .save-card { animation: rise .7s var(--ease-out) .5s backwards; }
+    .eye-btn {
+      position: relative; width: 36px; height: 36px; margin: -8px 0; border-radius: 10px;
+      display: grid; place-items: center; color: var(--text2);
+      transition: color .2s, background .2s, transform .15s;
+    }
+    .eye-btn::before { content: ''; position: absolute; inset: -4px; }   /* 44px hit area */
+    .eye-btn:active { transform: scale(.9); }
+    .eye-btn[aria-pressed="true"] { color: var(--primary); }
     .hero-label { font-size: .74rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text2); }
     .hero-month {
       display: inline-flex; align-items: center; gap: 6px;
@@ -252,29 +281,7 @@
     .hero-amount .cur   { font-size: .5em; font-weight: 500; opacity: .7; }
     .hero.neg .hero-amount { color: var(--expense); }
     .hero-amount.long { font-size: clamp(1.9rem, 8.5vw, 2.5rem); }
-    .hero-bgn { font-family: 'Roboto Mono', monospace; font-size: .8rem; color: var(--text2); margin-top: 8px; }
-    /* running-balance chart */
-    .spark { margin-top: 16px; }
-    .spark-plot { position: relative; height: 64px; }
-    .spark-plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .spk-a { stop-color: var(--primary); stop-opacity: .38; }
-    .spk-b { stop-color: var(--primary); stop-opacity: 0; }
-    .spk-l1 { stop-color: var(--primary); }
-    .spk-l2 { stop-color: var(--income); }
-    .hero.neg .spk-l2 { stop-color: var(--expense); }
-    .spk-area { fill: url(#spk-fill); }
-    .spk-path { fill: none; stroke: url(#spk-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .spk-zero { stroke: var(--border-hi); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-    .spk-dot {
-      position: absolute; right: -5px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
-      background: var(--income); box-shadow: 0 0 0 3px var(--income-dim), 0 0 14px var(--income);
-    }
-    .hero.neg .spk-dot { background: var(--expense); box-shadow: 0 0 0 3px var(--expense-dim), 0 0 14px var(--expense); }
-    .spark-axis { display: flex; justify-content: space-between; margin-top: 6px; font-family: 'Roboto Mono', monospace; font-size: .68rem; color: var(--text2); }
-    @keyframes sparkDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-    @keyframes dotIn { from { opacity: 0; transform: scale(.2); } }
-    .enter .spark-plot svg, .slide-next .spark-plot svg, .slide-prev .spark-plot svg { animation: sparkDraw 1.3s var(--ease-out) .35s backwards; }
-    .enter .spk-dot, .slide-next .spk-dot, .slide-prev .spk-dot { animation: dotIn .5s var(--ease-spring) 1.5s backwards; }
+    .hero-bgn { font-size: .8rem; color: var(--text2); margin-top: 8px; }
     .meter { margin-top: 18px; height: 8px; border-radius: 99px; background: var(--border-hi); overflow: hidden; }
     .meter-fill {
       display: block; height: 100%; border-radius: inherit; transform-origin: left;
@@ -304,7 +311,7 @@
     .stat.income .stat-val { color: var(--income); }
     .stat.expense .stat-val { color: var(--expense); }
     .stat.carry .stat-val { color: var(--carry); }
-    .stat-bgn { font-family: 'Roboto Mono', monospace; font-size: .7rem; color: var(--text2); margin-top: 1px; }
+    .stat-bgn { font-size: .7rem; color: var(--text2); margin-top: 1px; }
 
     /* ══════════ TRANSACTIONS ══════════ */
     .list-head { display: flex; align-items: center; gap: 8px; margin: 26px 2px 4px; }
@@ -320,7 +327,7 @@
       display: flex; justify-content: space-between; align-items: baseline;
       padding: 0 4px 7px; font-size: .74rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text2);
     }
-    .day-label span { font-family: 'Roboto Mono', monospace; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .day-label span { font-weight: 500; letter-spacing: 0; text-transform: none; }
     .tx-group {
       border-radius: var(--r-lg); overflow: hidden;
       background: var(--surface-solid); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
@@ -350,12 +357,12 @@
     .tx-row.expense .tx-ico { background: var(--expense-dim); color: var(--expense); }
     .tx-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .tx-desc { font-size: .97rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-meta { font-family: 'Roboto Mono', monospace; font-size: .72rem; color: var(--text2); }
+    .tx-meta { font-size: .72rem; color: var(--text2); }
     .tx-amount { text-align: right; display: flex; flex-direction: column; gap: 3px; }
     .tx-eur { font-size: .97rem; font-weight: 700; white-space: nowrap; }
     .tx-row.income  .tx-eur { color: var(--income); }
     .tx-row.expense .tx-eur { color: var(--text); }
-    .tx-bgn { font-family: 'Roboto Mono', monospace; font-size: .7rem; color: var(--text2); white-space: nowrap; }
+    .tx-bgn { font-size: .7rem; color: var(--text2); white-space: nowrap; }
 
     .carry-banner {
       margin-top: 14px; display: flex; align-items: center; gap: 12px;
@@ -364,7 +371,7 @@
     }
     .carry-banner .ttl { flex: 1; font-size: .88rem; font-weight: 500; }
     .carry-banner .amt { text-align: right; font-weight: 700; white-space: nowrap; }
-    .carry-banner .amt small { display: block; font-family: 'Roboto Mono', monospace; font-weight: 400; font-size: .7rem; color: var(--text2); }
+    .carry-banner .amt small { display: block; font-weight: 400; font-size: .7rem; color: var(--text2); }
 
     .empty {
       margin-top: 14px; padding: 36px 20px; text-align: center; border-radius: var(--r-lg);
@@ -529,7 +536,7 @@
     #amount::placeholder { color: var(--text2); opacity: .45; }
     #tx-form[data-type="income"]  #amount { color: var(--income); }
     #tx-form[data-type="expense"] #amount { color: var(--expense); }
-    .amount-bgn { text-align: center; font-family: 'Roboto Mono', monospace; font-size: .8rem; color: var(--text2); min-height: 1.2em; }
+    .amount-bgn { text-align: center; font-size: .8rem; color: var(--text2); min-height: 1.2em; }
     .amount-line { height: 2px; margin: 12px auto 18px; width: 60%; border-radius: 2px; background: var(--border-hi); position: relative; overflow: hidden; }
     .amount-line::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--primary), var(--primary-2)); transform: scaleX(0); transition: transform .45s var(--ease-out); }
     .amount-wrap:focus-within .amount-line::after { transform: scaleX(1); }
@@ -556,6 +563,38 @@
       transition: transform .15s, background-color .2s, color .2s, border-color .2s;
     }
     .chip:active { transform: scale(.92); }
+    /* 3D date wheel: tiles tilt, shrink and fade by distance from the centre lens (set per frame from scroll position) */
+    .date-field { margin-top: 16px; }
+    .date-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .date-label { font-size: .8rem; font-weight: 500; color: var(--text3); }
+    .date-sel { font-size: .85rem; font-weight: 700; color: var(--primary); }
+    .dwheel-wrap { position: relative; margin: 8px calc(-1 * var(--pad)) 0; }
+    .dwheel {
+      display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+      padding: 10px calc(50% - 28px); perspective: 520px; outline: none; touch-action: pan-x;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+    }
+    .dwheel::-webkit-scrollbar { display: none; }
+    .dwheel:focus-visible + .dwheel-lens { box-shadow: 0 0 0 4px var(--primary-dim), 0 0 0 2px var(--primary); }
+    .dday {
+      flex: none; width: 56px; height: 72px; scroll-snap-align: center; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text3);
+      transform: rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); opacity: var(--op, 1);
+      transition: background .2s, color .2s, box-shadow .25s;
+    }
+    .dday b { font-size: 1.3rem; font-weight: 700; line-height: 1; color: var(--text); }
+    .dday small { font-size: .6rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text2); }
+    .dday.today small:first-child { color: var(--income); }
+    .dday.m1 small:last-child { color: var(--primary); }
+    .dday[aria-selected="true"] { background: linear-gradient(160deg, var(--primary), #9b6cfe); border-color: transparent; box-shadow: 0 8px 22px var(--primary-glow); }
+    .dday[aria-selected="true"] :is(b, small) { color: #fff; }
+    .dwheel-lens {
+      position: absolute; left: 50%; top: 4px; bottom: 4px; width: 66px; margin-left: -33px; border-radius: 20px; pointer-events: none;
+      border: 1.5px solid var(--primary); box-shadow: 0 0 0 4px var(--primary-dim), 0 0 24px var(--primary-glow);
+    }
+    .kb-open .dday { height: 60px; }
     .form-error { min-height: 1.3em; margin-top: 10px; font-size: .84rem; font-weight: 500; color: var(--expense); text-align: center; }
     .sheet-actions { display: flex; gap: 10px; margin-top: 6px; }
     #tx-form .sheet-actions {
@@ -579,7 +618,7 @@
     .act-date { font-size: .8rem; color: var(--text2); margin-top: 3px; }
     .act-amt { text-align: right; font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
     .act-card.income .act-amt { color: var(--income); }
-    .act-amt small { display: block; font-family: 'Roboto Mono', monospace; font-weight: 400; font-size: .72rem; color: var(--text2); margin-top: 3px; }
+    .act-amt small { display: block; font-weight: 400; font-size: .72rem; color: var(--text2); margin-top: 3px; }
     .act-list { display: grid; gap: 10px; margin-top: 14px; }
     .act-btn {
       height: 56px; border-radius: 16px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
@@ -616,6 +655,19 @@
     #theme-seg[data-mode="light"] { --n: 1; }
     #theme-seg[data-mode="dark"]  { --n: 2; }
     .set-list { margin-top: 22px; border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
+    .rec-help { font-size: .85rem; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+    .rec-list { display: grid; gap: 8px; margin-bottom: 18px; }
+    .rec-list:empty { display: none; }
+    .rec-item { display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 14px; border-radius: var(--r); background: var(--card); border: 1px solid var(--border); }
+    .rec-main { flex: 1; min-width: 0; }
+    .rec-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-when { font-size: .75rem; color: var(--text2); margin-top: 2px; }
+    .rec-amt { font-weight: 700; color: var(--expense); white-space: nowrap; }
+    .rec-del { position: relative; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--text2); }
+    .rec-del::before { content: ''; position: absolute; inset: -4px; }
+    .rec-form { display: grid; gap: 12px; }
+    .rec-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (hover: hover) { .rec-del:hover { color: var(--expense); background: var(--expense-dim); } }
     .set-item {
       width: 100%; min-height: 62px; padding: 10px 14px;
       display: flex; align-items: center; gap: 13px; text-align: left; position: relative;
@@ -771,7 +823,7 @@
     }
   </style>
 </head>
-<body class="">
+<body class="bal-hidden">
 <script>/* set the theme before first paint */try{var m=localStorage.getItem('salary-tracker-theme');document.body.dataset.theme=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}</script>
 
 <!-- TOP BAR -->
@@ -875,6 +927,14 @@
       </div>
       <div class="chips" id="suggest" aria-label="Recent descriptions"></div>
 
+      <div class="date-field">
+        <div class="date-head"><span class="date-label" id="date-label">Date</span><span class="date-sel" id="date-sel" aria-live="polite">Today</span></div>
+        <div class="dwheel-wrap">
+          <div class="dwheel" id="dwheel" role="listbox" aria-labelledby="date-label" tabindex="0"></div>
+          <span class="dwheel-lens" aria-hidden="true"></span>
+        </div>
+      </div>
+
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="sheet-actions">
         <button type="submit" class="btn-primary" id="add"><span id="add-label">Add transaction</span></button>
@@ -923,6 +983,30 @@
   </div>
 </dialog>
 
+<!-- MONTHLY PAYMENTS -->
+<dialog class="sheet" id="rec-sheet" aria-labelledby="rec-title">
+  <div class="sheet-grab"><span class="grabber"></span></div>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="rec-title">Monthly payments</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="rec-help">Each one is added as an expense on its day, every month. The first one is added on its next date.</p>
+    <div class="rec-list" id="rec-list"></div>
+    <form class="rec-form" id="rec-form" novalidate>
+      <div class="field" id="rec-desc-field"><label for="rec-desc">Name</label><input id="rec-desc" maxlength="100" placeholder="e.g. Netflix, Rent, Gym" autocomplete="off" enterkeyhint="next"></div>
+      <div class="rec-row">
+        <div class="field" id="rec-amt-field"><label for="rec-amt">Amount (€)</label><input id="rec-amt" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field" id="rec-day-field"><label for="rec-day">Day of month</label><input id="rec-day" inputmode="numeric" maxlength="2" placeholder="1 to 31" autocomplete="off" enterkeyhint="done"></div>
+      </div>
+      <div class="form-error" id="rec-error" role="alert"></div>
+      <div class="sheet-actions"><button type="submit" class="btn-primary">Add monthly payment</button></div>
+    </form>
+  </div>
+</dialog>
+
 <!-- RESTORE CHOICE -->
 <dialog class="sheet" id="import-sheet" aria-labelledby="import-title" aria-describedby="import-body">
   <div class="sheet-grab"><span class="grabber"></span></div>
@@ -961,6 +1045,11 @@
     </div>
 
     <div class="set-list">
+      <button type="button" class="set-item" id="rec-btn">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
+        <span class="set-txt"><b>Monthly payments</b><small>Subscriptions added on their day</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       <button type="button" class="set-item" id="export-btn">
         <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
         <span class="set-txt"><b>Download backup</b><small>Save all months as a .txt file</small></span>
@@ -1129,23 +1218,26 @@ const DataManager = {
     m.income = 0; m.expense = 0;
     m.tx.forEach(t => { if (t.type === 'income') m.income += t.amt; else m.expense += t.amt; });
   },
-  addTransaction(desc, amt, type) {
+  addTransaction(desc, amt, type, ts = Date.now()) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
     desc = Security.sanitizeInput(desc);
-    const key = Formatter.getMonthKey();
-    const m = this.getOrCreateMonth(key);
-    m.tx.unshift({ desc, amt: Number(amt), type, ts: Date.now() });
+    const m = this.getOrCreateMonth(Formatter.getMonthKey(new Date(ts)));
+    m.tx.unshift({ desc, amt: Number(amt), type, ts });
     this._recalcTotals(m);
+    this.refreshAllCarries();   // an entry in an earlier month changes what later months carry over
     return this.save();
   },
-  updateTransaction(monthKey, idx, desc, amt, type) {
+  updateTransaction(monthKey, idx, desc, amt, type, ts) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
     desc = Security.sanitizeInput(desc);
     const m = STATE.months[monthKey];
     if (!m || !m.tx[idx]) return false;
-    // keep the original date so the entry stays on its day
-    m.tx[idx] = { desc, amt: Number(amt), type, ts: m.tx[idx].ts };
+    const t = { desc, amt: Number(amt), type, ts: ts ?? m.tx[idx].ts };
+    const newKey = Formatter.getMonthKey(new Date(t.ts));
+    if (newKey === monthKey) m.tx[idx] = t;
+    else { m.tx.splice(idx, 1); this.getOrCreateMonth(newKey).tx.unshift(t); this._recalcTotals(STATE.months[newKey]); }
     this._recalcTotals(m);
+    this.refreshAllCarries();
     return this.save();
   },
   deleteTransaction(k, i) {
@@ -1194,6 +1286,9 @@ const DataManager = {
 
 /* ════════════ ICONS ════════════ */
 const ICONS = {
+  piggy: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>`,
+  eye:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  eyeOff:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A16.5 16.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>`,
   up:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`,
   down: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17M16 17H7V8"/></svg>`,
   carry:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`,
@@ -1206,7 +1301,7 @@ const ICONS = {
 
 /* ════════════ UI ════════════ */
 const UI = {
-  _enter: true, _dir: 0, _flashTs: null, _prev: {}, _lastPct: 0, _navInit: false,
+  _enter: true, _dir: 0, _flashTs: null, _prev: {}, _lastPct: 0, _navInit: false, _showBal: false,
   _lastType: 'expense',
 
   render() {
@@ -1275,19 +1370,20 @@ const UI = {
     el.innerHTML = `
       <div class="hero${balance < 0 ? ' neg' : ''}">
         <div class="hero-top">
-          <span class="hero-label">Balance</span>
+          <span class="hero-left"><span class="hero-label">Balance</span>
+            <button type="button" class="eye-btn" id="eye-btn" aria-pressed="${this._showBal}" aria-label="${this._showBal ? 'Hide balance' : 'Show balance'}">${this._showBal ? ICONS.eye : ICONS.eyeOff}</button></span>
           <span class="hero-month">${ICONS.cal}${this.esc(Formatter.monthLabel(ck))}</span>
         </div>
         <div class="hero-amount${Math.abs(balance) >= 100000 ? ' long' : ''}" data-count="${balance}" data-key="bal" data-sign="auto" data-big="1">${this.moneyBig(balance)}</div>
         <div class="hero-bgn">≈ ${Formatter.bgn(balance)} BGN</div>
-        ${this.sparkline(ck, cm)}
         ${meter}
       </div>
       <div class="stats${carry !== 0 ? ' three' : ''}">
         ${stat('income', 'Income', 'inc', income, '+', ICONS.up)}
         ${stat('expense', 'Spent', 'exp', expense, '-', ICONS.down)}
         ${carry !== 0 ? stat('carry', 'Carried over', 'car', carry, 'auto', ICONS.carry) : ''}
-      </div>`;
+      </div>
+      ${ck === Formatter.getMonthKey() && income > 0 ? this.savingsCard(this.savings(ck, cm, balance)) : ''}`;
 
     this.animateNumbers(el);
     const fill = el.querySelector('.meter-fill');
@@ -1299,43 +1395,34 @@ const UI = {
     mini.classList.toggle('neg', balance < 0);
   },
 
-  /* the month's running balance, one point per day, starting from the carried-over amount */
-  sparkline(ck, cm) {
-    if (cm.tx.length < 2) return '';
-    const [y, m] = ck.split('-').map(Number);
-    const daysInMonth = new Date(y, m, 0).getDate();
-    const isCur = ck === Formatter.getMonthKey();
-    const lastDay = isCur ? new Date().getDate() : daysInMonth;
-    if (lastDay < 2) return '';
-    const perDay = new Array(daysInMonth + 1).fill(0);
-    cm.tx.forEach(t => {
-      const d = new Date(t.ts);
-      // entries dated outside the month (edited or imported) still count, at its first or last day
-      const day = d.getFullYear() * 12 + d.getMonth() < y * 12 + m - 1 ? 1 : d.getFullYear() * 12 + d.getMonth() > y * 12 + m - 1 ? lastDay : Math.min(d.getDate(), lastDay);
-      perDay[day] += (t.type === 'income' ? 1 : -1) * t.amt;
-    });
-    let run = cm.carry;
-    const pts = [run];
-    for (let d = 1; d <= lastDay; d++) { run += perDay[d]; pts.push(run); }
-    const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
-    const W = 300, H = 64, pad = 6;
-    const yOf = v => pad + (1 - (v - min) / span) * (H - 2 * pad);
-    const line = pts.map((v, i) => `${(i / (pts.length - 1) * W).toFixed(1)} ${yOf(v).toFixed(1)}`).join(' L');
-    const zero = min < 0 && max > 0 ? `<line class="spk-zero" x1="0" x2="${W}" y1="${yOf(0).toFixed(1)}" y2="${yOf(0).toFixed(1)}"/>` : '';
-    const mon = MONTH_NAMES[m - 1];
-    return `<div class="spark" role="img" aria-label="Running balance through ${this.esc(Formatter.monthLabel(ck))}, from ${this.money(pts[0], 'auto')} to ${this.money(run, 'auto')}">
-      <div class="spark-plot">
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="spk-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="spk-a"/><stop offset="1" class="spk-b"/></linearGradient>
-            <linearGradient id="spk-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="spk-l1"/><stop offset="1" class="spk-l2"/></linearGradient>
-          </defs>
-          ${zero}<path class="spk-area" d="M${line} L${W} ${H} L0 ${H} Z"/><path class="spk-path" d="M${line}" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="spk-dot" style="top:${(yOf(run) / H * 100).toFixed(1)}%" aria-hidden="true"></span>
-      </div>
-      <div class="spark-axis" aria-hidden="true"><span>1 ${mon}</span><span>${isCur ? 'Today' : lastDay + ' ' + mon}</span></div>
-    </div>`;
+  /* what can go to savings now: the balance, less what is still to come this month, less a buffer of 10% of income */
+  savings(ck, cm, balance) {
+    const prev = Object.keys(STATE.months).filter(k => k < ck && STATE.months[k].tx.length).sort().slice(-3);
+    const avg = prev.length ? prev.reduce((sum, k) => sum + STATE.months[k].expense, 0) / prev.length : 0;
+    const due = Recurring.dueThisMonth();
+    const usual = Math.max(0, avg - cm.expense - due);   // usual spending not yet spent or scheduled
+    const buffer = cm.income * 0.1;
+    return { balance, due, usual, buffer, months: prev.length, save: Math.max(0, Math.floor(balance - due - usual - buffer)) };
+  },
+  savingsCard(sv) {
+    const row = (label, v, cls = '') => `<div class="sv-row ${cls}"><dt>${label}</dt><dd>${v}</dd></div>`;
+    return `<details class="save-card"${this._saveOpen ? ' open' : ''}>
+        <summary>
+          <span class="stat-ico save-ico">${ICONS.piggy}</span>
+          <span class="save-txt"><span class="stat-label">Can go to savings</span><span class="save-amt">${sv.save ? `${Formatter.num(sv.save)} €` : 'Nothing spare yet'}</span></span>
+          <span class="save-how">How?</span>
+        </summary>
+        <dl class="save-break">
+          ${row('Balance now', this.money(sv.balance, 'auto'))}
+          ${row('Monthly payments still due', this.money(sv.due, '-'))}
+          ${row('Usual spending still to come', this.money(sv.usual, '-'))}
+          ${row('Safety buffer, 10% of income', this.money(sv.buffer, '-'))}
+          ${row('Suggested to save', `${Formatter.num(sv.save)} €`, 'total')}
+        </dl>
+        <p class="save-note">${sv.months
+          ? `Usual spending is your average monthly spending over the last ${sv.months} month${sv.months > 1 ? 's' : ''}, less what you already spent or scheduled this month.`
+          : 'After your first full month, this also keeps back your usual monthly spending.'} Rounded down to whole euros.</p>
+      </details>`;
   },
 
   money(v, sign) {
@@ -1492,8 +1579,22 @@ const UI = {
     this.clearForm();
     this.syncForm();
     Sheet.open($('tx-sheet'));
+    DateWheel.build(this.dayKey(Date.now()));
     // keyboard only pops up by itself on desktop; on phones the user taps the amount
     if (matchMedia('(pointer: fine)').matches) $('amount').focus();
+  },
+  dateLabel(k) {
+    const d = new Date(k + 'T12:00'), off = Math.round((d - new Date(this.dayKey(Date.now()) + 'T12:00')) / 864e5);
+    if (off === 0) return 'Today';
+    if (off === -1) return 'Yesterday';
+    if (off === 1) return 'Tomorrow';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  },
+  /* the picked day at the entry's own time of day (now for a new entry) */
+  dateToTs(k, keepTs) {
+    const t = new Date(keepTs ?? Date.now()), [y, m, d] = k.split('-').map(Number);
+    if (keepTs == null && k === this.dayKey(Date.now())) return Date.now();
+    return new Date(y, m - 1, d, t.getHours(), t.getMinutes(), t.getSeconds()).getTime();
   },
   startEdit(monthKey, idx) {
     const t = STATE.months[monthKey]?.tx[idx];
@@ -1504,6 +1605,7 @@ const UI = {
     STATE.editing = { monthKey, idx };
     this.syncForm();
     Sheet.open($('tx-sheet'));
+    DateWheel.build(this.dayKey(t.ts));
   },
   /* tap on an entry: show it with Edit / Delete */
   openActions(k, i) {
@@ -1591,17 +1693,19 @@ const UI = {
     if (amt > CONFIG.MAX_AMOUNT) return this.fail('amount-field', 'Amount is too large');
     if (!desc) return this.fail('desc-field', 'Add a short description');
     const isNew = !STATE.editing;
+    const oldTs = isNew ? null : STATE.months[STATE.editing.monthKey]?.tx[STATE.editing.idx]?.ts;
+    const ts = this.dateToTs(this._date || this.dayKey(Date.now()), oldTs);
     const ok = isNew
-      ? DataManager.addTransaction(desc, amt, type)
-      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.idx, desc, amt, type);
-    if (!ok) { $('form-error').textContent = 'Could not save — try again'; return; }
+      ? DataManager.addTransaction(desc, amt, type, ts)
+      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.idx, desc, amt, type, ts);
+    if (!ok) { $('form-error').textContent = 'Could not save. Try again.'; return; }
 
-    const k = isNew ? Formatter.getMonthKey() : STATE.editing.monthKey;
-    this._flashTs = (isNew ? STATE.months[k].tx[0] : STATE.months[k].tx[STATE.editing.idx]).ts;
+    this._flashTs = ts;
     this._lastType = type;
-    // New entries always land in the current month, so jump there
-    if (isNew && STATE.selectedMonth) { STATE.selectedMonth = null; this._dir = 1; }
-    if (isNew) this.clearFilters();
+    // show the month the entry landed in
+    const k = Formatter.getMonthKey(new Date(ts)), target = k === Formatter.getMonthKey() ? null : k;
+    if (STATE.selectedMonth !== target) { this._dir = k > this.current() ? 1 : -1; STATE.selectedMonth = target; }
+    this.clearFilters();
     STATE.editing = null;
     buzz(14);
     Sheet.close($('tx-sheet'));
@@ -1851,6 +1955,134 @@ Sheet.init(txSheet);
 Sheet.init(setSheet);
 txSheet.addEventListener('close', () => UI.clearForm());
 
+/* Recurring: monthly expenses posted on their day; stored apart from the months so backups keep their format */
+const Recurring = {
+  KEY: 'salary-tracker-recurring-v1',
+  list: (() => { try { const v = JSON.parse(localStorage.getItem('salary-tracker-recurring-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator('✕ Save failed'); } },
+  shift(k, n) { const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return Formatter.getMonthKey(d); },
+  // the day clamps to the month's last day (31 → 30 Nov, 28 Feb)
+  dueTs(k, day) { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, Math.min(day, new Date(y, m, 0).getDate()), 9, 0).getTime(); },
+  /* post every payment whose date has come and has not been posted; catches up on missed months */
+  apply() {
+    const now = Date.now();
+    let n = 0;
+    this.list.forEach(r => {
+      for (let k = this.shift(r.posted, 1); this.dueTs(k, r.day) <= now; k = this.shift(k, 1)) {
+        const m = DataManager.getOrCreateMonth(k);
+        m.tx.unshift({ desc: r.desc, amt: r.amt, type: 'expense', ts: this.dueTs(k, r.day) });
+        DataManager._recalcTotals(m);
+        r.posted = k; n++;
+      }
+    });
+    if (n) { DataManager.refreshAllCarries(); DataManager.save(); this.save(); }
+    return n;
+  },
+  add(desc, amt, day) {
+    const cur = Formatter.getMonthKey(), today = new Date().getDate();
+    // starts at its next date: a day already past this month waits for next month
+    const posted = Math.min(day, new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()) < today ? cur : this.shift(cur, -1);
+    this.list.push({ id: Date.now().toString(36), desc, amt, day, posted });
+    this.save();
+    return this.apply();
+  },
+  remove(id) { this.list = this.list.filter(r => r.id !== id); this.save(); },
+  next(r) { return this.dueTs(this.shift(r.posted, 1), r.day); },
+  /* still to be posted this month */
+  dueThisMonth() {
+    const cur = Formatter.getMonthKey();
+    return this.list.filter(r => r.posted < cur).reduce((s, r) => s + r.amt, 0);
+  },
+  render() {
+    $('rec-list').innerHTML = this.list.slice().sort((a, b) => a.day - b.day).map(r => `
+      <div class="rec-item">
+        <div class="rec-main"><div class="rec-name">${UI.esc(r.desc)}</div>
+          <div class="rec-when">Every month on day ${r.day}, next on ${new Date(this.next(r)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div></div>
+        <span class="rec-amt">−${Formatter.num(r.amt)} €</span>
+        <button type="button" class="rec-del" data-id="${UI.esc(r.id)}" aria-label="Remove ${UI.esc(r.desc)}">${ICONS.trash}</button>
+      </div>`).join('');
+  }
+};
+const recSheet = $('rec-sheet');
+Sheet.init(recSheet);
+$('rec-btn').addEventListener('click', () => { Sheet.close(setSheet); Recurring.render(); $('rec-error').textContent = ''; Sheet.open(recSheet); });
+$('rec-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const desc = $('rec-desc').value.trim(), amt = Formatter.parseAmount($('rec-amt').value), day = Number($('rec-day').value);
+  const fail = (id, msg) => { $('rec-error').textContent = msg; $(id).focus(); buzz([12, 50, 12]); };
+  if (!desc) return fail('rec-desc', 'Give it a name');
+  if (!Security.validateInput(desc, amt, 'expense')) return fail('rec-amt', 'Enter an amount between 0.01 and 999 999.99');
+  if (!Number.isInteger(day) || day < 1 || day > 31) return fail('rec-day', 'Pick a day from 1 to 31');
+  const posted = Recurring.add(Security.sanitizeInput(desc), amt, day);
+  $('rec-desc').value = $('rec-amt').value = $('rec-day').value = '';
+  $('rec-error').textContent = '';
+  Recurring.render();
+  UI.render();
+  DataManager.showIndicator(posted ? `Added, and ${posted} payment${posted > 1 ? 's' : ''} posted` : 'Monthly payment added');
+});
+$('rec-list').addEventListener('click', async e => {
+  const b = e.target.closest('.rec-del');
+  if (!b) return;
+  const r = Recurring.list.find(x => x.id === b.dataset.id);
+  if (!r || !await Confirm.ask(`"${r.desc}" will stop being added each month. Entries already added stay.`)) return;
+  Recurring.remove(r.id);
+  Recurring.render();
+  UI.render();
+});
+
+/* DateWheel: 241 day tiles (180 back, 60 ahead of the opened date), snapped to a centre lens */
+const DateWheel = {
+  el: $('dwheel'), items: [], sel: -1, styled: new Set(), raf: 0, STEP: 62, // tile 56 + gap 6
+  build(k) {
+    const c = new Date(k + 'T12:00'), today = UI.dayKey(Date.now()), html = [];
+    for (let i = -180; i <= 60; i++) {
+      const d = new Date(c); d.setDate(c.getDate() + i);
+      const dk = UI.dayKey(d.getTime());
+      html.push(`<button type="button" class="dday${dk === today ? ' today' : ''}${d.getDate() === 1 ? ' m1' : ''}" role="option" tabindex="-1" data-d="${dk}" aria-selected="false" aria-label="${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}"><small>${dk === today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${MONTH_NAMES[d.getMonth()]}</small></button>`);
+    }
+    this.el.innerHTML = html.join('');
+    this.items = [...this.el.children]; this.sel = -1; this.styled.clear();
+    this.go(180, false, true);
+  },
+  go(i, smooth, silent) {
+    i = Math.max(0, Math.min(this.items.length - 1, i));
+    this.pick(i, silent);
+    this.el.scrollTo({ left: i * this.STEP, behavior: smooth && !still() ? 'smooth' : 'auto' });
+    this.paint();
+  },
+  pick(i, silent) {
+    if (i === this.sel || !this.items[i]) return;
+    this.items[this.sel]?.setAttribute('aria-selected', 'false');
+    this.sel = i;
+    const b = this.items[i];
+    b.setAttribute('aria-selected', 'true');
+    UI._date = b.dataset.d;
+    $('date-sel').textContent = UI.dateLabel(b.dataset.d);
+    if (!silent) buzz(3);
+  },
+  // scrollLeft / STEP is the (fractional) index under the lens, so no layout reads per frame
+  paint() {
+    this.raf = 0;
+    const x = this.el.scrollLeft / this.STEP, near = new Set();
+    for (let i = Math.max(0, Math.floor(x) - 5); i <= Math.min(this.items.length - 1, Math.ceil(x) + 5); i++) {
+      const d = i - x, a = Math.min(Math.abs(d), 4), st = this.items[i].style;
+      st.setProperty('--ry', (-d * 24).toFixed(1) + 'deg');
+      st.setProperty('--sc', (1 - a * 0.08).toFixed(3));
+      st.setProperty('--op', (1 - a * 0.2).toFixed(3));
+      near.add(i);
+    }
+    this.styled.forEach(i => { if (!near.has(i)) this.items[i].removeAttribute('style'); });
+    this.styled = near;
+    this.pick(Math.round(x));
+  }
+};
+DateWheel.el.addEventListener('scroll', () => { if (!DateWheel.raf) DateWheel.raf = requestAnimationFrame(() => DateWheel.paint()); }, { passive: true });
+DateWheel.el.addEventListener('click', e => { const b = e.target.closest('.dday'); if (b) DateWheel.go(DateWheel.items.indexOf(b), true); });
+DateWheel.el.addEventListener('keydown', e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -7, PageDown: 7 }[e.key];
+  if (step) { e.preventDefault(); DateWheel.go(DateWheel.sel + step, true); }
+});
+
 $('fab').addEventListener('click', () => { buzz(8); UI.openNew(); });
 $('new-btn').addEventListener('click', () => UI.openNew());
 $('settings-btn').addEventListener('click', () => Sheet.open(setSheet));
@@ -1911,6 +2143,17 @@ $('months-nav').addEventListener('wheel', e => {
   const nav = e.currentTarget;
   if (nav.scrollWidth > nav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nav.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
+$('summary').addEventListener('toggle', e => { if (e.target.matches('.save-card')) UI._saveOpen = e.target.open; }, true);
+$('summary').addEventListener('click', e => {
+  if (!e.target.closest('#eye-btn')) return;
+  UI._showBal = !UI._showBal;
+  document.body.classList.toggle('bal-hidden', !UI._showBal);
+  const b = $('eye-btn');
+  b.setAttribute('aria-pressed', UI._showBal);
+  b.setAttribute('aria-label', UI._showBal ? 'Hide balance' : 'Show balance');
+  b.innerHTML = UI._showBal ? ICONS.eye : ICONS.eyeOff;
+  buzz(6);
+});
 $('list').addEventListener('click', e => {
   if (UI._swiped) return;   // a swipe just ended on this row
   const row = e.target.closest('.tx-row');
@@ -2107,7 +2350,9 @@ const Guide = {
 /* ════════════ BOOT ════════════ */
 Theme.init();
 UI.clearForm();
+Recurring.apply();
 UI.render();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Recurring.apply()) UI.render(); });
 Guide.init();
 
 /* Live clock — shorter on small phones */
@@ -2119,6 +2364,7 @@ Guide.init();
     const short = now.toLocaleString('en-GB', { hour:'2-digit', minute:'2-digit', hour12: false });
     el.innerHTML = `<span class="full">${full}</span><span class="short">${short}</span>`;
   }
+  if (Recurring.apply()) UI.render();
   setTimeout(tick, 1000 * (60 - new Date().getSeconds()) || 1000);
 })();
 </script>
