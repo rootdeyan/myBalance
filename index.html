@@ -690,10 +690,12 @@
     .rec-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rec-when { font-size: .75rem; color: var(--text2); margin-top: 2px; }
     .rec-amt { font-weight: 700; color: var(--expense); white-space: nowrap; }
-    .rec-del { position: relative; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--text2); }
-    .rec-del::before { content: ''; position: absolute; inset: -4px; }
+    .rec-item.editing { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-dim); }
+    .rec-ed, .rec-del { position: relative; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--text2); }
+    .rec-ed::before, .rec-del::before { content: ''; position: absolute; inset: -4px; }
     .rec-form { display: grid; gap: 12px; }
     .rec-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (hover: hover) { .rec-ed:hover { color: var(--primary); background: var(--primary-dim); } }
     @media (hover: hover) { .rec-del:hover { color: var(--expense); background: var(--expense-dim); } }
     .set-item {
       width: 100%; min-height: 62px; padding: 10px 14px;
@@ -1035,7 +1037,7 @@
         <div class="field" id="rec-day-field"><label for="rec-day">Day of month</label><input id="rec-day" inputmode="numeric" maxlength="2" placeholder="1 to 31" autocomplete="off" enterkeyhint="done"></div>
       </div>
       <div class="form-error" id="rec-error" role="alert"></div>
-      <div class="sheet-actions"><button type="submit" class="btn-primary">Add monthly payment</button></div>
+      <div class="sheet-actions"><button type="button" class="btn-ghost" id="rec-cancel" hidden>Cancel</button><button type="submit" class="btn-primary" id="rec-submit">Add monthly payment</button></div>
     </form>
   </div>
 </dialog>
@@ -1333,6 +1335,7 @@ const ICONS = {
   down: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17M16 17H7V8"/></svg>`,
   carry:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`,
   cal:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`,
   trash:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
   search:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
   plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
@@ -2064,6 +2067,26 @@ const Recurring = {
     return this.apply();
   },
   remove(id) { this.list = this.list.filter(r => r.id !== id); this.save(); },
+  /* keeps its posted month: a new day already past this month is posted now, entries already added stay */
+  update(id, desc, amt, day) {
+    const r = this.list.find(x => x.id === id);
+    if (!r) return 0;
+    Object.assign(r, { desc, amt, day });
+    this.save();
+    return this.apply();
+  },
+  editing: null,
+  edit(r) {
+    this.editing = r ? r.id : null;
+    $('rec-desc').value = r ? r.desc : '';
+    $('rec-amt').value = r ? r.amt.toFixed(2).replace('.', ',') : '';
+    $('rec-day').value = r ? r.day : '';
+    $('rec-error').textContent = '';
+    $('rec-submit').textContent = r ? 'Save changes' : 'Add monthly payment';
+    $('rec-cancel').hidden = !r;
+    this.render();
+    if (r) $('rec-desc').focus();
+  },
   next(r) { return this.dueTs(this.shift(r.posted, 1), r.day); },
   /* still to be posted this month */
   dueThisMonth() {
@@ -2072,17 +2095,18 @@ const Recurring = {
   },
   render() {
     $('rec-list').innerHTML = this.list.slice().sort((a, b) => a.day - b.day).map(r => `
-      <div class="rec-item">
+      <div class="rec-item${r.id === this.editing ? ' editing' : ''}">
         <div class="rec-main"><div class="rec-name">${UI.esc(r.desc)}</div>
           <div class="rec-when">Every month on day ${r.day}, next on ${new Date(this.next(r)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div></div>
         <span class="rec-amt">−${Formatter.num(r.amt)} €</span>
+        <button type="button" class="rec-ed" data-id="${UI.esc(r.id)}" aria-label="Edit ${UI.esc(r.desc)}">${ICONS.edit}</button>
         <button type="button" class="rec-del" data-id="${UI.esc(r.id)}" aria-label="Remove ${UI.esc(r.desc)}">${ICONS.trash}</button>
       </div>`).join('');
   }
 };
 const recSheet = $('rec-sheet');
 Sheet.init(recSheet);
-$('rec-btn').addEventListener('click', () => { Sheet.close(setSheet); Recurring.render(); $('rec-error').textContent = ''; Sheet.open(recSheet); });
+$('rec-btn').addEventListener('click', () => { Sheet.close(setSheet); Recurring.edit(null); Sheet.open(recSheet); });
 $('rec-form').addEventListener('submit', e => {
   e.preventDefault();
   const desc = $('rec-desc').value.trim(), amt = Formatter.parseAmount($('rec-amt').value), day = Number($('rec-day').value);
@@ -2090,20 +2114,23 @@ $('rec-form').addEventListener('submit', e => {
   if (!desc) return fail('rec-desc', 'Give it a name');
   if (!Security.validateInput(desc, amt, 'expense')) return fail('rec-amt', 'Enter an amount between 0.01 and 999 999.99');
   if (!Number.isInteger(day) || day < 1 || day > 31) return fail('rec-day', 'Pick a day from 1 to 31');
-  const posted = Recurring.add(Security.sanitizeInput(desc), amt, day);
-  $('rec-desc').value = $('rec-amt').value = $('rec-day').value = '';
-  $('rec-error').textContent = '';
-  Recurring.render();
+  const editing = Recurring.editing;
+  const posted = editing ? Recurring.update(editing, Security.sanitizeInput(desc), amt, day) : Recurring.add(Security.sanitizeInput(desc), amt, day);
+  Recurring.edit(null);
   UI.render();
-  DataManager.showIndicator(posted ? `Added, and ${posted} payment${posted > 1 ? 's' : ''} posted` : 'Monthly payment added');
+  const n = posted ? `, and ${posted} payment${posted > 1 ? 's' : ''} posted` : '';
+  DataManager.showIndicator(editing ? `Changes saved${n}` : posted ? `Added${n}` : 'Monthly payment added');
 });
+$('rec-cancel').addEventListener('click', () => Recurring.edit(null));
 $('rec-list').addEventListener('click', async e => {
+  const ed = e.target.closest('.rec-ed');
+  if (ed) return Recurring.edit(Recurring.list.find(x => x.id === ed.dataset.id));
   const b = e.target.closest('.rec-del');
   if (!b) return;
   const r = Recurring.list.find(x => x.id === b.dataset.id);
   if (!r || !await Confirm.ask(`"${r.desc}" will stop being added each month. Entries already added stay.`)) return;
   Recurring.remove(r.id);
-  Recurring.render();
+  if (Recurring.editing === r.id) Recurring.edit(null); else Recurring.render();
   UI.render();
 });
 
