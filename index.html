@@ -522,10 +522,16 @@
       font-size: .92rem; font-weight: 600; color: var(--text2); transition: color .25s;
     }
     .seg-btn[aria-checked="true"] { color: var(--text); }
-    #type-seg[data-type="income"]  { --n: 0; }
-    #type-seg[data-type="expense"] { --n: 1; }
-    #type-seg { --count: 3; }
-    #type-seg[data-type="saving"]  { --n: 2; }
+    #type-seg { --count: 4; }
+    #type-seg .seg-btn { gap: 5px; font-size: .84rem; min-width: 0; }
+    #type-seg[data-type="salary"]  { --n: 0; }
+    #type-seg[data-type="income"]  { --n: 1; }
+    #type-seg[data-type="expense"] { --n: 2; }
+    #type-seg[data-type="saving"]  { --n: 3; }
+    #type-seg[data-type="salary"]::before { background: var(--income-dim); box-shadow: inset 0 0 0 1.5px var(--income); }
+    #type-seg[data-type="salary"]  .seg-btn[aria-checked="true"] { color: var(--income); }
+    #tx-form[data-type="salary"]   #amount { color: var(--income); }
+    @media (max-width: 359px) { #type-seg .seg-btn svg { display: none; } }
     #type-seg[data-type="saving"]::before { background: var(--primary-dim); box-shadow: inset 0 0 0 1.5px var(--primary); }
     #type-seg[data-type="saving"]  .seg-btn[aria-checked="true"] { color: var(--primary); }
     #tx-form[data-type="saving"]   #amount { color: var(--primary); }
@@ -911,6 +917,9 @@
       </div>
 
       <div class="seg" id="type-seg" role="radiogroup" aria-label="Type" data-type="expense">
+        <button type="button" class="seg-btn" role="radio" data-type="salary" aria-checked="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Salary
+        </button>
         <button type="button" class="seg-btn" role="radio" data-type="income" aria-checked="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Income
         </button>
@@ -921,7 +930,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Saving
         </button>
       </div>
-      <select id="type" hidden><option value="income">Income</option><option value="expense" selected>Expense</option><option value="saving">Saving</option></select>
+      <select id="type" hidden><option value="salary">Salary</option><option value="income">Income</option><option value="expense" selected>Expense</option><option value="saving">Saving</option></select>
 
       <div class="amount-wrap">
         <label class="amount-field" id="amount-field">
@@ -1019,32 +1028,6 @@
   </div>
 </dialog>
 
-<!-- SALARY -->
-<dialog class="sheet" id="pay-sheet" aria-labelledby="pay-title">
-  <div class="sheet-grab"><span class="grabber"></span></div>
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="pay-title">Salary</h2>
-      <button type="button" class="icon-btn" data-close aria-label="Close">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <p class="rec-help">Used for the savings suggestion: what to expect before payday, and how much of the top bonus you got. Stays on this device.</p>
-    <form class="rec-form" id="pay-form" novalidate>
-      <div class="rec-row">
-        <div class="field"><label for="pay-base">Base pay (€)</label><input id="pay-base" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off"></div>
-        <div class="field"><label for="pay-bonus">Top bonus (€)</label><input id="pay-bonus" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off"></div>
-      </div>
-      <div class="rec-row">
-        <div class="field"><label for="pay-bonus2">Top bonus later (€)</label><input id="pay-bonus2" inputmode="decimal" maxlength="10" placeholder="Optional" autocomplete="off"></div>
-        <div class="field"><label for="pay-from">Paid from month</label><input id="pay-from" type="month" autocomplete="off"></div>
-      </div>
-      <div class="form-error" id="pay-error" role="alert"></div>
-      <div class="sheet-actions"><button type="submit" class="btn-primary">Save salary</button></div>
-    </form>
-  </div>
-</dialog>
-
 <!-- RESTORE CHOICE -->
 <dialog class="sheet" id="import-sheet" aria-labelledby="import-title" aria-describedby="import-body">
   <div class="sheet-grab"><span class="grabber"></span></div>
@@ -1083,11 +1066,6 @@
     </div>
 
     <div class="set-list">
-      <button type="button" class="set-item" id="pay-btn">
-        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
-        <span class="set-txt"><b>Salary</b><small>Base pay and bonus, for savings tips</small></span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
       <button type="button" class="set-item" id="rec-btn">
         <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
         <span class="set-txt"><b>Monthly payments</b><small>Subscriptions added on their day</small></span>
@@ -1168,7 +1146,7 @@ const Security = {
     if (desc.trim().length === 0 || desc.length > CONFIG.MAX_DESC_LENGTH) return false;
     const amount = Number(amt);
     if (isNaN(amount) || amount < CONFIG.MIN_AMOUNT || amount > CONFIG.MAX_AMOUNT) return false;
-    if (!['income', 'expense', 'saving'].includes(type)) return false;
+    if (!['salary', 'income', 'expense', 'saving'].includes(type)) return false;
     return true;
   },
   sanitizeInput(str) {
@@ -1261,13 +1239,15 @@ const DataManager = {
     m.income = 0; m.expense = 0; m.saved = 0;
     m.tx.forEach(t => { if (t.type === 'income') m.income += t.amt; else if (t.type === 'saving') m.saved += t.amt; else m.expense += t.amt; });
   },
+  /* salary is stored as income with a flag, so totals, backups of older versions and signs stay the same */
+  _tx(desc, amt, type, ts) { return type === 'salary' ? { desc, amt: Number(amt), type: 'income', salary: true, ts } : { desc, amt: Number(amt), type, ts }; },
   /* money moved to savings leaves the balance but is not spending */
   net(m) { return m.income - m.expense - (m.saved || 0); },
   addTransaction(desc, amt, type, ts = Date.now()) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
     desc = Security.sanitizeInput(desc);
     const m = this.getOrCreateMonth(Formatter.getMonthKey(new Date(ts)));
-    m.tx.unshift({ desc, amt: Number(amt), type, ts });
+    m.tx.unshift(this._tx(desc, amt, type, ts));
     this._recalcTotals(m);
     this.refreshAllCarries();   // an entry in an earlier month changes what later months carry over
     return this.save();
@@ -1277,7 +1257,7 @@ const DataManager = {
     desc = Security.sanitizeInput(desc);
     const m = STATE.months[monthKey];
     if (!m || !m.tx[idx]) return false;
-    const t = { desc, amt: Number(amt), type, ts: ts ?? m.tx[idx].ts };
+    const t = this._tx(desc, amt, type, ts ?? m.tx[idx].ts);
     const newKey = Formatter.getMonthKey(new Date(t.ts));
     if (newKey === monthKey) m.tx[idx] = t;
     else { m.tx.splice(idx, 1); this.getOrCreateMonth(newKey).tx.unshift(t); this._recalcTotals(STATE.months[newKey]); }
@@ -1331,6 +1311,7 @@ const DataManager = {
 
 /* ════════════ ICONS ════════════ */
 const ICONS = {
+  salary: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
   saving: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`,
   piggy: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>`,
   eye:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
@@ -1428,7 +1409,7 @@ const UI = {
         ${meter}
       </div>
       <div class="stats${stats.length === 3 ? ' three' : ''}">${stats.map((h, n) => n === stats.length - 1 && n % 2 === 0 ? h.replace('class="stat ', 'class="stat wide ') : h).join('')}</div>
-      ${ck === Formatter.getMonthKey() && (income > 0 || Pay.get()) ? this.savingsCard(this.savings(ck, cm, balance)) : ''}`;
+      ${ck === Formatter.getMonthKey() && (income > 0 || Object.values(STATE.months).some(m => m.tx.some(t => t.salary))) ? this.savingsCard(this.savings(ck, cm, balance)) : ''}`;
 
     this.animateNumbers(el);
     const fill = el.querySelector('.meter-fill');
@@ -1440,7 +1421,7 @@ const UI = {
     mini.classList.toggle('neg', balance < 0);
   },
 
-  txIcon(type) { return type === 'income' ? ICONS.up : type === 'saving' ? ICONS.saving : ICONS.down; },
+  txIcon(type, salary) { if (salary) return ICONS.salary; return type === 'income' ? ICONS.up : type === 'saving' ? ICONS.saving : ICONS.down; },
 
   /* what can go to savings: the balance (plus the salary if it is not in yet),
      less payments still due, usual spending still to come and a 10% buffer */
@@ -1449,33 +1430,26 @@ const UI = {
     const avg = earlier.length ? earlier.reduce((sum, k) => sum + STATE.months[k].expense, 0) / earlier.length : 0;
     const due = Recurring.dueThisMonth();
     const usual = Math.max(0, avg - cm.expense - due);   // usual spending not yet spent or scheduled
-    const p = Pay.get();
-    let bonus = null, coming = 0, expBonus = 0;
-    if (p) {
-      const top = Pay.topBonus(p, ck), share = Pay.bonusShare(p, ck);
-      if (share !== null) bonus = { got: share * top, top, pct: Math.round(share * 100) };
-      else {
-        // salary not in yet: expect base pay plus the average share of the top bonus from recent months
-        const past = earlier.map(k => Pay.bonusShare(p, k)).filter(x => x !== null);
-        expBonus = past.length ? past.reduce((a, b) => a + b, 0) / past.length * top : 0;
-        coming = p.base + expBonus;
-      }
-    }
-    const buffer = (p ? p.base : cm.income) * 0.1;
+    const pay = k => (STATE.months[k]?.tx || []).reduce((sum, t) => sum + (t.salary ? t.amt : 0), 0);
+    const past = Object.keys(STATE.months).filter(k => k < ck && pay(k) > 0).sort().slice(-3).map(pay);
+    const avgPay = past.length ? past.reduce((x, y) => x + y, 0) / past.length : 0;
+    const got = pay(ck);
+    const coming = got ? 0 : avgPay;   // salary not in yet: expect your recent average
+    const buffer = (cm.income + coming) * 0.1;
     const total = Object.values(STATE.months).reduce((sum, m) => sum + (m.saved || 0), 0);
-    return { balance, coming, expBonus, bonus, due, usual, buffer, pay: !!p, saved: cm.saved || 0, total,
+    return { balance, coming, got, avgPay, payMonths: past.length, due, usual, buffer, saved: cm.saved || 0, total,
       months: earlier.length, save: Math.max(0, Math.floor(balance + coming - due - usual - buffer)) };
   },
   savingsCard(sv) {
     const row = (label, v, cls = '') => `<div class="sv-row ${cls}"><dt>${label}</dt><dd>${v}</dd></div>`;
     const notes = [];
-    if (sv.bonus) notes.push(`Bonus this month: <b>${Formatter.num(sv.bonus.got)} € of ${Formatter.num(sv.bonus.top)} €</b> (${sv.bonus.pct}%).`);
+    if (sv.got && sv.avgPay) { const d = sv.got - sv.avgPay; notes.push(`Salary this month: <b>${Formatter.num(sv.got)} €</b>, ${Math.abs(d) < 0.5 ? 'the same as' : `${Formatter.num(Math.abs(d))} € ${d > 0 ? 'more' : 'less'} than`} your average.`); }
     if (sv.saved) notes.push(`Already saved this month: <b>${Formatter.num(sv.saved)} €</b>, it is out of the balance above.`);
     if (sv.total) notes.push(`Saved in total: <b>${Formatter.num(sv.total)} €</b>.`);
     notes.push(sv.months
       ? `Usual spending is your average monthly spending over the last ${sv.months} month${sv.months > 1 ? 's' : ''}, less what you already spent or scheduled this month. Savings are not counted as spending.`
       : 'After your first full month, this also keeps back your usual monthly spending.');
-    if (!sv.pay) notes.push('Add your salary in Settings to get a forecast before payday.');
+    if (!sv.payMonths) notes.push('Mark your pay as Salary when you add it, to get a forecast before payday.');
     return `<details class="save-card"${this._saveOpen ? ' open' : ''}>
         <summary>
           <span class="stat-ico save-ico">${ICONS.piggy}</span>
@@ -1484,10 +1458,10 @@ const UI = {
         </summary>
         <dl class="save-break">
           ${row('Balance now', this.money(sv.balance, 'auto'), 'sv-bal')}
-          ${sv.coming ? row(`Salary to come${sv.expBonus ? `, with ~${Formatter.num(sv.expBonus)} € bonus` : ', base pay'}`, this.money(sv.coming, '+')) : ''}
+          ${sv.coming ? row(`Salary to come, your ${sv.payMonths}-month average`, this.money(sv.coming, '+')) : ''}
           ${row('Monthly payments still due', this.money(sv.due, '-'))}
           ${row('Usual spending still to come', this.money(sv.usual, '-'))}
-          ${row(`Safety buffer, 10% of ${sv.pay ? 'base pay' : 'income'}`, this.money(sv.buffer, '-'))}
+          ${row('Safety buffer, 10% of income', this.money(sv.buffer, '-'))}
           ${row('Suggested to save', `${Formatter.num(sv.save)} €`, 'total')}
         </dl>
         <p class="save-note">${notes.join(' ')} Rounded down to whole euros.</p>
@@ -1607,8 +1581,8 @@ const UI = {
         g.items.forEach(i => {
           const t = data.tx[i], desc = this.esc(t.desc), sign = t.type === 'income' ? '+' : '−';
           html += `<div class="tx-item"><div class="tx-del-bg" aria-hidden="true">${ICONS.trash}Delete</div><button type="button" class="tx-row ${t.type}${t.ts === this._flashTs ? ' tx-new' : ''}" data-k="${k}" data-i="${i}" aria-label="${desc}, ${sign}${t.amt.toFixed(2)} euro. Open to edit or delete">
-            <span class="tx-ico">${this.txIcon(t.type)}</span>
-            <span class="tx-main"><span class="tx-desc">${desc}</span><span class="tx-meta">${Formatter.time(t.ts)}</span></span>
+            <span class="tx-ico">${this.txIcon(t.type, t.salary)}</span>
+            <span class="tx-main"><span class="tx-desc">${desc}</span><span class="tx-meta">${Formatter.time(t.ts)}${t.salary ? ' · Salary' : ''}</span></span>
             <span class="tx-amount"><span class="tx-eur">${sign}${Formatter.num(t.amt)} €</span><span class="tx-bgn">≈ ${Formatter.bgn(t.amt)} BGN</span></span>
           </button></div>`;
         });
@@ -1670,7 +1644,7 @@ const UI = {
     if (!t) return;
     $('desc').value = t.desc;
     $('amount').value = t.amt.toFixed(2);
-    this.updateTypeSelect(t.type);
+    this.updateTypeSelect(t.salary ? 'salary' : t.type);
     STATE.editing = { monthKey, idx };
     this.syncForm();
     Sheet.open($('tx-sheet'));
@@ -1683,7 +1657,7 @@ const UI = {
     this._act = { k, i };
     const sign = t.type === 'income' ? '+' : '−';
     $('act-card').className = `act-card ${t.type}`;
-    $('act-ico').innerHTML = this.txIcon(t.type);
+    $('act-ico').innerHTML = this.txIcon(t.type, t.salary);
     $('act-desc').textContent = t.desc;
     $('act-date').textContent = new Date(t.ts).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     $('act-amt').innerHTML = `${sign}${Formatter.num(t.amt)} €<small>≈ ${Formatter.bgn(t.amt)} BGN</small>`;
@@ -1739,7 +1713,7 @@ const UI = {
     const type = $('type').value, seen = new Set(), out = [];
     Object.keys(STATE.months).sort().reverse().forEach(k => STATE.months[k].tx.forEach(t => {
       const key = t.desc.toLowerCase();
-      if (t.type !== type || out.length >= 8 || seen.has(key)) return;
+      if ((t.salary ? 'salary' : t.type) !== type || out.length >= 8 || seen.has(key)) return;
       seen.add(key); out.push(t.desc);
     }));
     const box = $('suggest');
@@ -1779,7 +1753,7 @@ const UI = {
     buzz(14);
     Sheet.close($('tx-sheet'));
     this.render();
-    DataManager.showIndicator(isNew ? `Added ${type === 'income' ? '+' : '−'}${Formatter.num(amt)} €` : 'Changes saved');
+    DataManager.showIndicator(isNew ? `Added ${type === 'income' || type === 'salary' ? '+' : '−'}${Formatter.num(amt)} €` : 'Changes saved');
   },
 
   removeTx(k, i) {
@@ -1925,7 +1899,7 @@ const FileManager = {
           m.tx.forEach(t => {
             const bgn  = Formatter.convertToBGN(t.amt);
             const sign = t.type === 'income' ? '+' : '-';
-            txt += `  [${Formatter.formatDate(t.ts)}|${t.ts}] ${sign}${t.amt.toFixed(2)} € (≈ ${bgn} BGN) - ${t.type.toUpperCase()} - ${t.desc}\n`;
+            txt += `  [${Formatter.formatDate(t.ts)}|${t.ts}] ${sign}${t.amt.toFixed(2)} € (≈ ${bgn} BGN) - ${t.salary ? 'SALARY' : t.type.toUpperCase()} - ${t.desc}\n`;
           });
         }
         txt += '\n' + '='.repeat(50) + '\n\n';
@@ -2006,10 +1980,10 @@ const FileManager = {
         } else if (line.startsWith('Total Expense:')) {
           const m = line.match(/([-]?\d+\.?\d*)/); if (m) md.expense = parseFloat(m[1]);
         } else if (line.startsWith('[') && cur) {
-          const m = line.match(/\[(.*?)\|(\d+)\]\s*([\+\-])(\d+\.?\d*)\s*€.*?-\s*(INCOME|EXPENSE|SAVING)\s*-\s*(.*)/i);
+          const m = line.match(/\[(.*?)\|(\d+)\]\s*([\+\-])(\d+\.?\d*)\s*€.*?-\s*(INCOME|EXPENSE|SAVING|SALARY)\s*-\s*(.*)/i);
           if (m) {
             const ts = parseInt(m[2]);
-            if (!isNaN(ts)) txs.push({ desc: m[6].trim(), amt: parseFloat(m[4]), type: m[5].toLowerCase(), ts });
+            if (!isNaN(ts)) txs.push(DataManager._tx(m[6].trim(), parseFloat(m[4]), m[5].toLowerCase(), ts));
           }
         }
       }
@@ -2073,43 +2047,6 @@ const Recurring = {
       </div>`).join('');
   }
 };
-/* Salary: base pay and the top bonus (it can rise from a given month); kept on this device only */
-const Pay = {
-  KEY: 'salary-tracker-pay-v1',
-  get() { try { const p = JSON.parse(localStorage.getItem(this.KEY)); return p && p.base > 0 ? p : null; } catch { return null; } },
-  set(p) { try { localStorage.setItem(this.KEY, JSON.stringify(p)); return true; } catch { return false; } },
-  topBonus(p, k) { return p.from && p.bonus2 && k >= p.from ? p.bonus2 : p.bonus; },
-  // share of the top bonus paid in month k (income above base pay), or null when the salary is not in
-  bonusShare(p, k) {
-    const m = STATE.months[k], top = this.topBonus(p, k);
-    if (!m || m.income < p.base) return null;
-    return top > 0 ? Math.min(1, (m.income - p.base) / top) : 0;
-  }
-};
-const paySheet = $('pay-sheet');
-Sheet.init(paySheet);
-$('pay-btn').addEventListener('click', () => {
-  const p = Pay.get() || {}, f = v => v ? Number(v).toFixed(2) : '';
-  $('pay-base').value = f(p.base); $('pay-bonus').value = f(p.bonus); $('pay-bonus2').value = f(p.bonus2); $('pay-from').value = p.from || '';
-  $('pay-error').textContent = '';
-  Sheet.close(setSheet);
-  Sheet.open(paySheet);
-});
-$('pay-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const num = id => { const v = $(id).value.trim(); return v ? Formatter.parseAmount(v) : 0; };
-  const base = num('pay-base'), bonus = num('pay-bonus'), bonus2 = num('pay-bonus2'), from = $('pay-from').value;
-  const fail = (id, msg) => { $('pay-error').textContent = msg; $(id).focus(); buzz([12, 50, 12]); };
-  const ok = v => !isNaN(v) && v >= 0 && v <= CONFIG.MAX_AMOUNT;
-  if (!(base > 0) || !ok(base)) return fail('pay-base', 'Enter your base pay');
-  if (!ok(bonus)) return fail('pay-bonus', 'Enter the top bonus, or leave it empty');
-  if (!ok(bonus2)) return fail('pay-bonus2', 'Enter the later bonus, or leave it empty');
-  if (bonus2 && !/^\d{4}-\d{2}$/.test(from)) return fail('pay-from', 'Pick the month the later bonus is first paid');
-  if (!Pay.set({ base, bonus, bonus2, from: bonus2 ? from : '' })) return fail('pay-base', 'Could not save. Try again.');
-  Sheet.close(paySheet);
-  UI.render();
-  DataManager.showIndicator('Salary saved');
-});
 const recSheet = $('rec-sheet');
 Sheet.init(recSheet);
 $('rec-btn').addEventListener('click', () => { Sheet.close(setSheet); Recurring.render(); $('rec-error').textContent = ''; Sheet.open(recSheet); });
