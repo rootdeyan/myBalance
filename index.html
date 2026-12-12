@@ -270,6 +270,32 @@
     .up-when.soon { color: var(--carry); font-weight: 600; }
     .up-amt { font-weight: 700; color: var(--expense); white-space: nowrap; }
     .enter .up-card { animation: rise .7s var(--ease-out) .6s backwards; }
+    /* daily allowance */
+    .day-amt { font-size: 1.6rem; font-weight: 700; letter-spacing: -.5px; color: var(--income); margin: 2px 0 2px; }
+    .day-amt.zero { color: var(--expense); }
+    .day-sub { font-size: .78rem; color: var(--text2); }
+    .day-bar, .goal-bar { height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; margin: 10px 0 4px; }
+    .day-bar i, .goal-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--income)); transform-origin: left; animation: grow .9s var(--ease-out) .3s backwards; }
+    .day-bar i.over { background: var(--expense); }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .day-rows { padding-bottom: 6px; }
+    .day-rows .sv-row { font-size: .82rem; }
+    /* savings goals */
+    .goal-item { padding: 10px 0; }
+    .goal-item + .goal-item { border-top: 1px solid var(--border); }
+    .goal-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .goal-pct { font-size: .8rem; font-weight: 700; color: var(--primary); }
+    .goal-item .goal-bar { margin: 6px 0 4px; }
+    .goal-item.done .goal-pct { color: var(--income); }
+    .up-head .link-btn { font-size: .78rem; }
+    #goal-pick { margin-top: 10px; }
+    #goal-pick .chip[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); background: var(--primary-dim); }
+    .chip small { margin-left: 6px; font-weight: 600; color: var(--text2); }
+    #lang-seg { --count: 3; }
+    /* Bulgarian labels are longer: "Спестяване" must fit a quarter of a 375px phone */
+    @media (max-width: 420px) { html[lang="bg"] #type-seg .seg-btn svg { display: none; } }
+    #lang-seg[data-lang="bg"] { --n: 1; }
+    #lang-seg[data-lang="it"] { --n: 2; }
     .enter .save-card { animation: rise .7s var(--ease-out) .5s backwards; }
     .eye-btn {
       position: relative; width: 36px; height: 36px; margin: -8px 0; border-radius: 10px;
@@ -624,7 +650,7 @@
     .kb-open .dday { height: 60px; }
     .form-error { min-height: 1.3em; margin-top: 10px; font-size: .84rem; font-weight: 500; color: var(--expense); text-align: center; }
     .sheet-actions { display: flex; gap: 10px; margin-top: 6px; }
-    #tx-form .sheet-actions, #rec-form .sheet-actions {
+    #tx-form .sheet-actions, #rec-form .sheet-actions, #goal-form .sheet-actions {
       position: sticky; bottom: 0; z-index: 2;
       margin: 6px calc(-1 * var(--pad)) 0; padding: 14px var(--pad) calc(22px + env(safe-area-inset-bottom));
       background: linear-gradient(transparent, var(--surface-solid) 14px);
@@ -664,9 +690,9 @@
     .confirm-body { text-align: center; color: var(--text2); font-size: .92rem; line-height: 1.5; margin: 8px 0 20px; overflow-wrap: anywhere; }
 
     .kb-open .sheet-inner { padding-bottom: 14px; }
-    #rec-sheet .sheet-inner { padding-bottom: 0; }
+    :is(#rec-sheet, #goal-sheet) .sheet-inner { padding-bottom: 0; }
     /* while typing, keep only the form so it fits above the keyboard */
-    .kb-open #rec-sheet :is(.rec-help, .rec-list) { display: none; }
+    .kb-open :is(#rec-sheet, #goal-sheet) :is(.rec-help, .rec-list) { display: none; }
     .kb-open .sheet-head { padding: 6px 0 10px; }
     .kb-open .seg { height: 44px; }
     .kb-open .amount-field { padding-top: 10px; }
@@ -952,10 +978,10 @@
       <div class="amount-wrap">
         <label class="amount-field" id="amount-field">
           <span class="sr-only">Amount in euro</span>
-          <input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="10" enterkeyhint="next">
+          <input id="amount" inputmode="decimal" placeholder="0,00" autocomplete="off" maxlength="10" enterkeyhint="next">
           <span class="cur" aria-hidden="true">€</span>
         </label>
-        <div class="amount-bgn" id="amount-bgn">≈ 0.00 BGN</div>
+        <div class="amount-bgn" id="amount-bgn">≈ 0,00 BGN</div>
         <div class="amount-line"></div>
       </div>
 
@@ -963,7 +989,8 @@
         <label for="desc">Description</label>
         <input id="desc" placeholder="e.g. Salary, Groceries" maxlength="100" autocomplete="off" enterkeyhint="done">
       </div>
-      <div class="chips" id="suggest" aria-label="Recent descriptions"></div>
+      <div class="chips" id="suggest" aria-label="Usual entries"></div>
+      <div class="chips" id="goal-pick" role="group" aria-label="Goal" hidden></div>
 
       <div class="date-field">
         <div class="date-head"><span class="date-label" id="date-label">Date</span><span class="date-sel" id="date-sel" aria-live="polite">Today</span></div>
@@ -1036,11 +1063,32 @@
     <form class="rec-form" id="rec-form" novalidate>
       <div class="field" id="rec-desc-field"><label for="rec-desc">Name</label><input id="rec-desc" maxlength="100" placeholder="e.g. Netflix, Rent, Gym" autocomplete="off" enterkeyhint="next"></div>
       <div class="rec-row">
-        <div class="field" id="rec-amt-field"><label for="rec-amt">Amount (€)</label><input id="rec-amt" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field" id="rec-amt-field"><label for="rec-amt">Amount (€)</label><input id="rec-amt" inputmode="decimal" maxlength="10" placeholder="0,00" autocomplete="off" enterkeyhint="next"></div>
         <div class="field" id="rec-day-field"><label for="rec-day">Day of month</label><input id="rec-day" inputmode="numeric" maxlength="2" placeholder="1 to 31" autocomplete="off" enterkeyhint="done"></div>
       </div>
       <div class="form-error" id="rec-error" role="alert"></div>
       <div class="sheet-actions"><button type="button" class="btn-ghost" id="rec-cancel" hidden>Cancel</button><button type="submit" class="btn-primary" id="rec-submit">Add monthly payment</button></div>
+    </form>
+  </div>
+</dialog>
+
+<!-- SAVINGS GOALS -->
+<dialog class="sheet" id="goal-sheet" aria-labelledby="goal-title">
+  <div class="sheet-grab"><span class="grabber"></span></div>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="goal-title">Savings goals</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="rec-help">Pick a goal when you add a Saving, and its progress fills up.</p>
+    <div class="rec-list" id="goal-list"></div>
+    <form class="rec-form" id="goal-form" novalidate>
+      <div class="field"><label for="goal-name">Name</label><input id="goal-name" maxlength="60" placeholder="e.g. New car, Holiday" autocomplete="off" enterkeyhint="next"></div>
+      <div class="field"><label for="goal-target">Target (€)</label><input id="goal-target" inputmode="decimal" maxlength="10" placeholder="0,00" autocomplete="off" enterkeyhint="done"></div>
+      <div class="form-error" id="goal-error" role="alert"></div>
+      <div class="sheet-actions"><button type="button" class="btn-ghost" id="goal-cancel" hidden>Cancel</button><button type="submit" class="btn-primary" id="goal-submit">Add goal</button></div>
     </form>
   </div>
 </dialog>
@@ -1082,7 +1130,19 @@
       </button>
     </div>
 
+    <div class="set-label" id="lang-label" style="margin-top:18px">Language</div>
+    <div class="seg" id="lang-seg" role="radiogroup" aria-labelledby="lang-label" data-lang="en">
+      <button type="button" class="seg-btn" role="radio" data-lang="en">English</button>
+      <button type="button" class="seg-btn" role="radio" data-lang="bg">Български</button>
+      <button type="button" class="seg-btn" role="radio" data-lang="it">Italiano</button>
+    </div>
+
     <div class="set-list">
+      <button type="button" class="set-item" id="goal-btn">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="set-txt"><b>Savings goals</b><small>Targets your savings fill up</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       <button type="button" class="set-item" id="rec-btn">
         <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
         <span class="set-txt"><b>Monthly payments</b><small>Subscriptions added on their day</small></span>
@@ -1135,7 +1195,191 @@ const CONFIG = {
   MIN_AMOUNT: 0.01,
   RATE_LIMIT_MS: 300,
 };
-const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* language: English is written in the code, Bulgarian and Italian come from I18N; a switch saves and reloads */
+const LANG = (() => { try { const l = localStorage.getItem('salary-tracker-lang'); return ['bg', 'it'].includes(l) ? l : 'en'; } catch { return 'en'; } })();
+const LOC = { en: 'en-GB', bg: 'bg-BG', it: 'it-IT' }[LANG];
+var t = (str, ...a) =>   // var: also window.t, for code where a local t (a transaction) hides it
+ ((I18N[LANG] && I18N[LANG][str]) || str).replace(/\{(\d)\}/g, (_, i) => a[i]);
+/* written out: some browsers give Bulgarian short months as numbers */
+const MONTH_NAMES = {
+  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  bg: ['Яну','Фев','Мар','Апр','Май','Юни','Юли','Авг','Сеп','Окт','Ное','Дек'],
+  it: ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic']
+}[LANG];
+/* Bulgarian and Italian text, keyed by the English. Missing keys show in English. Backup files stay in English */
+const I18N = {
+  bg: {
+    'New transaction': 'Нова транзакция', 'Settings, theme and backup': 'Настройки, тема и архив', 'Settings': 'Настройки',
+    'Choose month': 'Избери месец', 'Month summary': 'Обобщение на месеца', 'Transactions': 'Транзакции',
+    'Swipe entry left to delete': 'Плъзни наляво за изтриване', 'Search transactions': 'Търси транзакции',
+    'Search description or amount': 'Търси описание или сума', 'Clear search': 'Изчисти търсенето',
+    'Add transaction': 'Добави транзакция', 'Add': 'Добави', 'Close': 'Затвори', 'Type': 'Вид',
+    'Salary': 'Заплата', 'Income': 'Приход', 'Expense': 'Разход', 'Saving': 'Спестяване',
+    'Amount in euro': 'Сума в евро', 'Description': 'Описание', 'e.g. Salary, Groceries': 'напр. Заплата, Храна',
+    'Usual entries': 'Обичайни записи', 'Goal': 'Цел', 'No goal': 'Без цел', 'Date': 'Дата',
+    'Today': 'Днес', 'Yesterday': 'Вчера', 'Tomorrow': 'Утре', 'Transaction': 'Транзакция',
+    'Edit': 'Редактирай', 'Delete': 'Изтрий', 'Delete transaction?': 'Да изтрия ли транзакцията?', 'Cancel': 'Отказ',
+    'Monthly payments': 'Месечни плащания',
+    'Each one is added as an expense on its day, every month. The first one is added on its next date.': 'Всяко се добавя като разход в своя ден, всеки месец. Първото се добавя на следващата си дата.',
+    'Name': 'Име', 'e.g. Netflix, Rent, Gym': 'напр. Netflix, Наем, Фитнес', 'Amount (€)': 'Сума (€)',
+    'Day of month': 'Ден от месеца', '1 to 31': 'от 1 до 31', 'Add monthly payment': 'Добави месечно плащане',
+    'Load this backup?': 'Да заредя ли този архив?', 'Merge with my entries': 'Обедини с моите записи',
+    'Replace all my entries': 'Замени всички мои записи', 'Theme': 'Тема', 'Auto': 'Авто', 'Light': 'Светла', 'Dark': 'Тъмна',
+    'Language': 'Език', 'Subscriptions added on their day': 'Абонаменти, добавяни в своя ден',
+    'Download backup': 'Изтегли архив', 'Save all months as a .txt file': 'Запази всички месеци в .txt файл',
+    'Upload backup': 'Качи архив', 'Restore or merge a .txt backup': 'Възстанови или обедини .txt архив',
+    'Show guide': 'Покажи ръководството', 'Quick tour of the app': 'Кратка обиколка на приложението',
+    'Your data never leaves this device': 'Данните ти никога не напускат това устройство',
+    'Skip': 'Пропусни', 'Next': 'Напред', 'Finish': 'Готово',
+    'Savings goals': 'Спестовни цели', 'Targets your savings fill up': 'Цели, които спестяванията ти пълнят',
+    'Pick a goal when you add a Saving, and its progress fills up.': 'Избери цел, когато добавяш Спестяване, и прогресът ѝ ще се пълни.',
+    'e.g. New car, Holiday': 'напр. Кола, Почивка', 'Target (€)': 'Цел (€)', 'Add goal': 'Добави цел',
+    '✕ Save failed': '✕ Записът не успя', 'Now': 'Сега', 'Spent': 'Похарчено', 'Saved': 'Спестено', 'Carried over': 'Пренесено',
+    'Spent of available money': 'Похарчено от наличните пари', '{0} spent': '{0} похарчени', '{0} € of {1} €': '{0} € от {1} €', '{0} of {1} €': '{0} от {1} €',
+    'No activity this month yet': 'Още няма движение този месец', 'Balance': 'Баланс', 'Balance {0}': 'Баланс {0}',
+    'Hide balance': 'Скрий баланса', 'Show balance': 'Покажи баланса',
+    'Salary this month: <b>{0} €</b>, the same as your average.': 'Заплата този месец: <b>{0} €</b>, колкото средната ти.',
+    'Salary this month: <b>{0} €</b>, {1} € more than your average.': 'Заплата този месец: <b>{0} €</b>, с {1} € повече от средната ти.',
+    'Salary this month: <b>{0} €</b>, {1} € less than your average.': 'Заплата този месец: <b>{0} €</b>, с {1} € по-малко от средната ти.',
+    'Already saved this month: <b>{0} €</b>, it is out of the balance above.': 'Вече спестени този месец: <b>{0} €</b>, извадени са от баланса горе.',
+    'Saved in total: <b>{0} €</b>.': 'Спестени общо: <b>{0} €</b>.',
+    'Usual spending is your average monthly spending over the last {0} months, less what you already spent or scheduled this month. Savings are not counted as spending.': 'Обичайните разходи са средните ти месечни разходи за последните {0} месеца, минус вече похарченото или планираното този месец. Спестяванията не са разход.',
+    'Usual spending is your spending last month, less what you already spent or scheduled this month. Savings are not counted as spending.': 'Обичайните разходи са разходите ти миналия месец, минус вече похарченото или планираното този месец. Спестяванията не са разход.',
+    'After your first full month, this also keeps back your usual monthly spending.': 'След първия ти пълен месец тук се заделят и обичайните ти месечни разходи.',
+    'Mark your pay as Salary when you add it, to get a forecast before payday.': 'Добавяй заплатата като Заплата, за да имаш прогноза преди деня на заплатата.',
+    'Can save after payday': 'Можеш да спестиш след заплатата', 'Can go to savings': 'Може да отиде в спестявания',
+    'Nothing spare yet': 'Още няма излишък', 'How?': 'Как?', 'Balance now': 'Баланс сега',
+    'Salary to come, your {0}-month average': 'Предстояща заплата, средна за {0} мес.',
+    'Monthly payments still due': 'Предстоящи месечни плащания', 'Usual spending still to come': 'Обичайни разходи до края на месеца',
+    'Safety buffer, 10% of income': 'Резерв, 10% от прихода', 'Suggested to save': 'Предложено за спестяване',
+    'Rounded down to whole euros.': 'Закръглено надолу до цели евро.',
+    'Upcoming payments': 'Предстоящи плащания', '{0} in 7 days': '{0} за 7 дни', 'today': 'днес', 'tomorrow': 'утре', 'in {0} days': 'след {0} дни',
+    'You can spend today': 'Можеш да похарчиш днес', 'per day for {0} days until payday': 'на ден за {0} дни до заплатата',
+    'per day for {0} days until month end': 'на ден за {0} дни до края на месеца', 'last day before payday': 'последен ден преди заплатата',
+    'last day of the month': 'последен ден от месеца', 'Spent today': 'Похарчено днес', 'Left today': 'Остава за днес',
+    'Payments before payday': 'Плащания до заплатата',
+    'Manage': 'Управление', 'Goal reached': 'Целта е постигната', 'done by {0} at this pace': 'готово до {0} при това темпо',
+    'add Saving entries to this goal to see when you reach it': 'добавяй спестявания към тази цел, за да видиш кога ще я постигнеш',
+    'Goal added': 'Целта е добавена', '"{0}" will be removed. Savings already added stay.': '„{0}“ ще бъде премахната. Вече добавените спестявания остават.',
+    'Filter by day': 'Филтър по ден', 'All': 'Всички', 'days': 'дни', '<b>{0}</b> found · {1}': '<b>{0}</b> намерени · {1}',
+    'Clear filters': 'Изчисти филтрите', 'Carried from previous month': 'Пренесено от предишния месец',
+    'No transactions in {0}': 'Няма транзакции за {0}', 'Your income and expenses will show up here.': 'Тук ще се появят приходите и разходите ти.',
+    'Nothing was recorded this month.': 'Този месец няма записи.', 'Add the first one': 'Добави първата',
+    'No matches': 'Няма съвпадения', 'No matches on this day': 'Няма съвпадения в този ден',
+    'Found in other months:': 'Намерено в други месеци:', 'Try another word, amount or day.': 'Опитай друга дума, сума или ден.',
+    '{0}, {1} euro. Open to edit or delete': '{0}, {1} евро. Отвори, за да редактираш или изтриеш',
+    'Edit transaction': 'Редактирай транзакция', 'Save changes': 'Запази промените', 'Enter an amount': 'Въведи сума',
+    'Amount is too large': 'Сумата е твърде голяма', 'Add a short description': 'Добави кратко описание',
+    'Could not save. Try again.': 'Не се запази. Опитай пак.', 'Added {0}': 'Добавено {0}', 'Changes saved': 'Промените са запазени',
+    'Transaction deleted': 'Транзакцията е изтрита', 'Undo': 'Върни',
+    '"{0}" ({1}) will be removed. You can undo right after.': '„{0}“ ({1}) ще бъде изтрита. Можеш да я върнеш веднага след това.',
+    '✓ Backup downloaded': '✓ Архивът е изтеглен', '✕ Export failed': '✕ Изтеглянето не успя', '✕ Invalid file format': '✕ Невалиден файл',
+    '✓ Imported successfully': '✓ Архивът е зареден', '✕ Import failed': '✕ Зареждането не успя',
+    "The file holds {0}. Merge adds the entries you don't have yet. Replace deletes everything here first.": 'Файлът съдържа {0}. „Обедини“ добавя записите, които още нямаш. „Замени“ първо изтрива всичко тук.',
+    '1 month': '1 месец', '{0} months': '{0} месеца',
+    'Every month on day {0}, next on {1}': 'Всеки месец на {0}-о число, следващо на {1}', 'Edit {0}': 'Редактирай {0}', 'Remove {0}': 'Премахни {0}',
+    'Give it a name': 'Дай му име', 'Enter an amount between 0,01 and 999.999,99': 'Въведи сума между 0,01 и 999.999,99',
+    'Pick a day from 1 to 31': 'Избери ден от 1 до 31', 'Monthly payment added': 'Месечното плащане е добавено', '{0} posted now': '{0} добавени сега',
+    '"{0}" will stop being added each month. Entries already added stay.': '„{0}“ спира да се добавя всеки месец. Вече добавените записи остават.',
+    'Welcome to myBalance €': 'Добре дошъл в myBalance €',
+    'Your personal finance tracker. Everything is stored locally in your browser — no account, no server, no data leaves your device.': 'Твоят личен финансов дневник. Всичко се пази в браузъра ти — без акаунт, без сървър, никакви данни не напускат устройството.',
+    'Your month at a glance': 'Месецът ти с един поглед',
+    'Balance, what you can spend today, income, spending and your goals — in EUR and BGN.': 'Баланс, колко можеш да похарчиш днес, приходи, разходи и целите ти — в EUR и BGN.',
+    'Switch months': 'Смяна на месеца',
+    'Tap a month here. On a phone you can also swipe left or right anywhere on the page.': 'Докосни месец тук. На телефона можеш и да плъзнеш наляво или надясно навсякъде по страницата.',
+    'Your transactions': 'Твоите транзакции',
+    'Grouped by day, newest first. Tap an entry to edit or delete it, or swipe it left to delete. Deletes ask first and can be undone.': 'Групирани по дни, най-новите първи. Докосни запис, за да го редактираш или изтриеш, или го плъзни наляво. Изтриването пита първо и може да се върне.',
+    'Add in seconds': 'Добавяй за секунди',
+    'Tap + to add income or an expense. Your usual entries appear as one-tap shortcuts with their last amount.': 'Докосни +, за да добавиш приход или разход. Обичайните ти записи излизат като бързи бутони с последната си сума.',
+    'Language, theme, monthly payments, savings goals and a .txt backup of all your data.': 'Език, тема, месечни плащания, спестовни цели и .txt архив на всичките ти данни.'
+  },
+  it: {
+    'New transaction': 'Nuova transazione', 'Settings, theme and backup': 'Impostazioni, tema e backup', 'Settings': 'Impostazioni',
+    'Choose month': 'Scegli il mese', 'Month summary': 'Riepilogo del mese', 'Transactions': 'Transazioni',
+    'Swipe entry left to delete': 'Scorri a sinistra per eliminare', 'Search transactions': 'Cerca transazioni',
+    'Search description or amount': 'Cerca descrizione o importo', 'Clear search': 'Cancella ricerca',
+    'Add transaction': 'Aggiungi transazione', 'Add': 'Aggiungi', 'Close': 'Chiudi', 'Type': 'Tipo',
+    'Salary': 'Stipendio', 'Income': 'Entrata', 'Expense': 'Spesa', 'Saving': 'Risparmio',
+    'Amount in euro': 'Importo in euro', 'Description': 'Descrizione', 'e.g. Salary, Groceries': 'es. Stipendio, Spesa',
+    'Usual entries': 'Voci abituali', 'Goal': 'Obiettivo', 'No goal': 'Nessun obiettivo', 'Date': 'Data',
+    'Today': 'Oggi', 'Yesterday': 'Ieri', 'Tomorrow': 'Domani', 'Transaction': 'Transazione',
+    'Edit': 'Modifica', 'Delete': 'Elimina', 'Delete transaction?': 'Eliminare la transazione?', 'Cancel': 'Annulla',
+    'Monthly payments': 'Pagamenti mensili',
+    'Each one is added as an expense on its day, every month. The first one is added on its next date.': 'Ognuno viene aggiunto come spesa nel suo giorno, ogni mese. Il primo viene aggiunto alla sua prossima data.',
+    'Name': 'Nome', 'e.g. Netflix, Rent, Gym': 'es. Netflix, Affitto, Palestra', 'Amount (€)': 'Importo (€)',
+    'Day of month': 'Giorno del mese', '1 to 31': 'da 1 a 31', 'Add monthly payment': 'Aggiungi pagamento mensile',
+    'Load this backup?': 'Caricare questo backup?', 'Merge with my entries': 'Unisci ai miei dati',
+    'Replace all my entries': 'Sostituisci tutti i miei dati', 'Theme': 'Tema', 'Auto': 'Auto', 'Light': 'Chiaro', 'Dark': 'Scuro',
+    'Language': 'Lingua', 'Subscriptions added on their day': 'Abbonamenti aggiunti nel loro giorno',
+    'Download backup': 'Scarica backup', 'Save all months as a .txt file': 'Salva tutti i mesi in un file .txt',
+    'Upload backup': 'Carica backup', 'Restore or merge a .txt backup': 'Ripristina o unisci un backup .txt',
+    'Show guide': 'Mostra la guida', 'Quick tour of the app': "Breve tour dell'app",
+    'Your data never leaves this device': 'I tuoi dati non lasciano mai questo dispositivo',
+    'Skip': 'Salta', 'Next': 'Avanti', 'Finish': 'Fine',
+    'Savings goals': 'Obiettivi di risparmio', 'Targets your savings fill up': 'Traguardi che i risparmi riempiono',
+    'Pick a goal when you add a Saving, and its progress fills up.': 'Scegli un obiettivo quando aggiungi un Risparmio e il suo progresso cresce.',
+    'e.g. New car, Holiday': 'es. Auto nuova, Vacanze', 'Target (€)': 'Obiettivo (€)', 'Add goal': 'Aggiungi obiettivo',
+    '✕ Save failed': '✕ Salvataggio non riuscito', 'Now': 'Ora', 'Spent': 'Speso', 'Saved': 'Risparmiato', 'Carried over': 'Riportato',
+    'Spent of available money': 'Speso del denaro disponibile', '{0} spent': '{0} speso', '{0} € of {1} €': '{0} € su {1} €', '{0} of {1} €': '{0} su {1} €',
+    'No activity this month yet': 'Ancora nessun movimento questo mese', 'Balance': 'Saldo', 'Balance {0}': 'Saldo {0}',
+    'Hide balance': 'Nascondi saldo', 'Show balance': 'Mostra saldo',
+    'Salary this month: <b>{0} €</b>, the same as your average.': 'Stipendio di questo mese: <b>{0} €</b>, uguale alla tua media.',
+    'Salary this month: <b>{0} €</b>, {1} € more than your average.': 'Stipendio di questo mese: <b>{0} €</b>, {1} € in più della tua media.',
+    'Salary this month: <b>{0} €</b>, {1} € less than your average.': 'Stipendio di questo mese: <b>{0} €</b>, {1} € in meno della tua media.',
+    'Already saved this month: <b>{0} €</b>, it is out of the balance above.': 'Già risparmiati questo mese: <b>{0} €</b>, sono fuori dal saldo sopra.',
+    'Saved in total: <b>{0} €</b>.': 'Risparmiati in totale: <b>{0} €</b>.',
+    'Usual spending is your average monthly spending over the last {0} months, less what you already spent or scheduled this month. Savings are not counted as spending.': 'La spesa abituale è la tua spesa media mensile degli ultimi {0} mesi, meno quanto già speso o programmato questo mese. I risparmi non contano come spese.',
+    'Usual spending is your spending last month, less what you already spent or scheduled this month. Savings are not counted as spending.': 'La spesa abituale è quanto hai speso il mese scorso, meno quanto già speso o programmato questo mese. I risparmi non contano come spese.',
+    'After your first full month, this also keeps back your usual monthly spending.': 'Dopo il tuo primo mese completo, qui si tiene da parte anche la spesa mensile abituale.',
+    'Mark your pay as Salary when you add it, to get a forecast before payday.': 'Segna la paga come Stipendio quando la aggiungi, per avere una previsione prima del giorno di paga.',
+    'Can save after payday': 'Puoi risparmiare dopo la paga', 'Can go to savings': 'Può andare nei risparmi',
+    'Nothing spare yet': 'Ancora niente da parte', 'How?': 'Come?', 'Balance now': 'Saldo attuale',
+    'Salary to come, your {0}-month average': 'Stipendio in arrivo, media di {0} mesi',
+    'Monthly payments still due': 'Pagamenti mensili ancora dovuti', 'Usual spending still to come': 'Spesa abituale ancora prevista',
+    'Safety buffer, 10% of income': 'Margine di sicurezza, 10% delle entrate', 'Suggested to save': 'Consigliato da risparmiare',
+    'Rounded down to whole euros.': 'Arrotondato per difetto agli euro interi.',
+    'Upcoming payments': 'Pagamenti in arrivo', '{0} in 7 days': '{0} in 7 giorni', 'today': 'oggi', 'tomorrow': 'domani', 'in {0} days': 'tra {0} giorni',
+    'You can spend today': 'Puoi spendere oggi', 'per day for {0} days until payday': 'al giorno per {0} giorni fino alla paga',
+    'per day for {0} days until month end': 'al giorno per {0} giorni fino a fine mese', 'last day before payday': 'ultimo giorno prima della paga',
+    'last day of the month': 'ultimo giorno del mese', 'Spent today': 'Speso oggi', 'Left today': 'Rimasto oggi',
+    'Payments before payday': 'Pagamenti prima della paga',
+    'Manage': 'Gestisci', 'Goal reached': 'Obiettivo raggiunto', 'done by {0} at this pace': 'raggiunto entro {0} a questo ritmo',
+    'add Saving entries to this goal to see when you reach it': 'aggiungi risparmi a questo obiettivo per vedere quando lo raggiungi',
+    'Goal added': 'Obiettivo aggiunto', '"{0}" will be removed. Savings already added stay.': '"{0}" verrà rimosso. I risparmi già aggiunti restano.',
+    'Filter by day': 'Filtra per giorno', 'All': 'Tutti', 'days': 'giorni', '<b>{0}</b> found · {1}': '<b>{0}</b> trovati · {1}',
+    'Clear filters': 'Cancella filtri', 'Carried from previous month': 'Riportato dal mese precedente',
+    'No transactions in {0}': 'Nessuna transazione in {0}', 'Your income and expenses will show up here.': 'Qui compariranno le tue entrate e spese.',
+    'Nothing was recorded this month.': 'Niente registrato questo mese.', 'Add the first one': 'Aggiungi la prima',
+    'No matches': 'Nessun risultato', 'No matches on this day': 'Nessun risultato in questo giorno',
+    'Found in other months:': 'Trovato in altri mesi:', 'Try another word, amount or day.': "Prova un'altra parola, importo o giorno.",
+    '{0}, {1} euro. Open to edit or delete': '{0}, {1} euro. Apri per modificare o eliminare',
+    'Edit transaction': 'Modifica transazione', 'Save changes': 'Salva modifiche', 'Enter an amount': 'Inserisci un importo',
+    'Amount is too large': "L'importo è troppo grande", 'Add a short description': 'Aggiungi una breve descrizione',
+    'Could not save. Try again.': 'Salvataggio non riuscito. Riprova.', 'Added {0}': 'Aggiunto {0}', 'Changes saved': 'Modifiche salvate',
+    'Transaction deleted': 'Transazione eliminata', 'Undo': 'Annulla',
+    '"{0}" ({1}) will be removed. You can undo right after.': '"{0}" ({1}) verrà eliminata. Puoi annullare subito dopo.',
+    '✓ Backup downloaded': '✓ Backup scaricato', '✕ Export failed': '✕ Esportazione non riuscita', '✕ Invalid file format': '✕ Formato file non valido',
+    '✓ Imported successfully': '✓ Backup caricato', '✕ Import failed': '✕ Caricamento non riuscito',
+    "The file holds {0}. Merge adds the entries you don't have yet. Replace deletes everything here first.": 'Il file contiene {0}. "Unisci" aggiunge le voci che non hai ancora. "Sostituisci" prima cancella tutto qui.',
+    '1 month': '1 mese', '{0} months': '{0} mesi',
+    'Every month on day {0}, next on {1}': 'Ogni mese il giorno {0}, prossimo il {1}', 'Edit {0}': 'Modifica {0}', 'Remove {0}': 'Rimuovi {0}',
+    'Give it a name': 'Dagli un nome', 'Enter an amount between 0,01 and 999.999,99': 'Inserisci un importo tra 0,01 e 999.999,99',
+    'Pick a day from 1 to 31': 'Scegli un giorno da 1 a 31', 'Monthly payment added': 'Pagamento mensile aggiunto', '{0} posted now': '{0} registrati ora',
+    '"{0}" will stop being added each month. Entries already added stay.': '"{0}" non verrà più aggiunto ogni mese. Le voci già aggiunte restano.',
+    'Welcome to myBalance €': 'Benvenuto in myBalance €',
+    'Your personal finance tracker. Everything is stored locally in your browser — no account, no server, no data leaves your device.': 'Il tuo diario delle finanze personali. Tutto resta nel browser: nessun account, nessun server, nessun dato lascia il dispositivo.',
+    'Your month at a glance': "Il tuo mese a colpo d'occhio",
+    'Balance, what you can spend today, income, spending and your goals — in EUR and BGN.': 'Saldo, quanto puoi spendere oggi, entrate, spese e obiettivi, in EUR e BGN.',
+    'Switch months': 'Cambia mese',
+    'Tap a month here. On a phone you can also swipe left or right anywhere on the page.': 'Tocca un mese qui. Sul telefono puoi anche scorrere a sinistra o a destra ovunque nella pagina.',
+    'Your transactions': 'Le tue transazioni',
+    'Grouped by day, newest first. Tap an entry to edit or delete it, or swipe it left to delete. Deletes ask first and can be undone.': 'Raggruppate per giorno, le più recenti prima. Tocca una voce per modificarla o eliminarla, oppure scorrila a sinistra. Prima di eliminare chiede conferma e puoi annullare.',
+    'Add in seconds': 'Aggiungi in pochi secondi',
+    'Tap + to add income or an expense. Your usual entries appear as one-tap shortcuts with their last amount.': "Tocca + per aggiungere un'entrata o una spesa. Le voci abituali compaiono come scorciatoie con l'ultimo importo.",
+    'Language, theme, monthly payments, savings goals and a .txt backup of all your data.': 'Lingua, tema, pagamenti mensili, obiettivi di risparmio e un backup .txt di tutti i tuoi dati.'
+  }
+};
+
 const $ = id => document.getElementById(id);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = p => { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(p); } catch {} };
@@ -1199,11 +1443,11 @@ const Formatter = {
   dayLabel(ts) {
     const d = new Date(ts), now = new Date();
     const yest = new Date(now); yest.setDate(now.getDate() - 1);
-    if (d.toDateString() === now.toDateString())  return 'Today';
-    if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+    if (d.toDateString() === now.toDateString())  return t('Today');
+    if (d.toDateString() === yest.toDateString()) return t('Yesterday');
     const opts = { weekday: 'short', day: 'numeric', month: 'short' };
     if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-    return d.toLocaleDateString('en-GB', opts);
+    return d.toLocaleDateString(LOC, opts);
   },
   convertToBGN(eur) {
     return (eur * CONFIG.EUR_TO_BGN).toFixed(2);
@@ -1235,7 +1479,7 @@ const DataManager = {
       localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(STATE.months));
       return true;
     } catch (e) {
-      this.showIndicator('✕ Save failed');
+      this.showIndicator(t('✕ Save failed'));
       return false;
     }
   },
@@ -1258,24 +1502,24 @@ const DataManager = {
     m.tx.forEach(t => { if (t.type === 'income') m.income += t.amt; else if (t.type === 'saving') m.saved += t.amt; else m.expense += t.amt; });
   },
   /* salary is stored as income with a flag, so totals, backups of older versions and signs stay the same */
-  _tx(desc, amt, type, ts) { return type === 'salary' ? { desc, amt: Number(amt), type: 'income', salary: true, ts } : { desc, amt: Number(amt), type, ts }; },
+  _tx(desc, amt, type, ts, goal) { return type === 'salary' ? { desc, amt: Number(amt), type: 'income', salary: true, ts } : goal && type === 'saving' ? { desc, amt: Number(amt), type, ts, goal } : { desc, amt: Number(amt), type, ts }; },
   /* money moved to savings leaves the balance but is not spending */
   net(m) { return m.income - m.expense - (m.saved || 0); },
-  addTransaction(desc, amt, type, ts = Date.now()) {
+  addTransaction(desc, amt, type, ts = Date.now(), goal) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
     desc = Security.sanitizeInput(desc);
     const m = this.getOrCreateMonth(Formatter.getMonthKey(new Date(ts)));
-    m.tx.unshift(this._tx(desc, amt, type, ts));
+    m.tx.unshift(this._tx(desc, amt, type, ts, goal));
     this._recalcTotals(m);
     this.refreshAllCarries();   // an entry in an earlier month changes what later months carry over
     return this.save();
   },
-  updateTransaction(monthKey, idx, desc, amt, type, ts) {
+  updateTransaction(monthKey, idx, desc, amt, type, ts, goal) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
     desc = Security.sanitizeInput(desc);
     const m = STATE.months[monthKey];
     if (!m || !m.tx[idx]) return false;
-    const t = this._tx(desc, amt, type, ts ?? m.tx[idx].ts);
+    const t = this._tx(desc, amt, type, ts ?? m.tx[idx].ts, goal);
     const newKey = Formatter.getMonthKey(new Date(t.ts));
     if (newKey === monthKey) m.tx[idx] = t;
     else { m.tx.splice(idx, 1); this.getOrCreateMonth(newKey).tx.unshift(t); this._recalcTotals(STATE.months[newKey]); }
@@ -1374,7 +1618,7 @@ const UI = {
     const nav = $('months-nav'), realCk = Formatter.getMonthKey(), sel = this.current();
     nav.innerHTML = Object.keys(STATE.months).sort().map(k => {
       const [y, m] = k.split('-'), on = k === sel, now = k === realCk;
-      return `<button type="button" class="mchip${on ? ' active' : ''}${now ? ' now' : ''}" data-k="${this.esc(k)}"${on ? ' aria-current="true"' : ''} aria-label="${this.esc(Formatter.monthLabel(k))}"><b>${MONTH_NAMES[parseInt(m) - 1] || '?'}</b><small>${now ? 'Now' : this.esc(y)}</small></button>`;
+      return `<button type="button" class="mchip${on ? ' active' : ''}${now ? ' now' : ''}" data-k="${this.esc(k)}"${on ? ' aria-current="true"' : ''} aria-label="${this.esc(Formatter.monthLabel(k))}"><b>${MONTH_NAMES[parseInt(m) - 1] || '?'}</b><small>${now ? t('Now') : this.esc(y)}</small></button>`;
     }).join('');
     const act = nav.querySelector('.active');
     if (act) requestAnimationFrame(() => nav.scrollTo({
@@ -1407,20 +1651,20 @@ const UI = {
       </div>`;
 
     const meter = (available > 0 || expense > 0) ? `
-      <div class="meter ${level}" role="progressbar" aria-label="Spent of available money" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+      <div class="meter ${level}" role="progressbar" aria-label="${t('Spent of available money')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
         <span class="meter-fill" style="transform:scaleX(${this._lastPct / 100})"></span>
       </div>
-      <div class="meter-text"><span><b>${pct}%</b> spent</span><span>${Formatter.num(expense)} € of ${Formatter.num(available)} €</span></div>`
-      : `<div class="meter-text muted">No activity this month yet</div>`;
+      <div class="meter-text"><span>${t('{0} spent', `<b>${pct}%</b>`)}</span><span>${t('{0} € of {1} €', Formatter.num(expense), Formatter.num(available))}</span></div>`
+      : `<div class="meter-text muted">${t('No activity this month yet')}</div>`;
 
-    const stats = [stat('income', 'Income', 'inc', income, '+', ICONS.up), stat('expense', 'Spent', 'exp', expense, '-', ICONS.down)];
-    if (saved) stats.push(stat('saving', 'Saved', 'sav', saved, '', ICONS.piggy));
-    if (carry !== 0) stats.push(stat('carry', 'Carried over', 'car', carry, 'auto', ICONS.carry));
+    const stats = [stat('income', t('Income'), 'inc', income, '+', ICONS.up), stat('expense', t('Spent'), 'exp', expense, '-', ICONS.down)];
+    if (saved) stats.push(stat('saving', t('Saved'), 'sav', saved, '', ICONS.piggy));
+    if (carry !== 0) stats.push(stat('carry', t('Carried over'), 'car', carry, 'auto', ICONS.carry));
     el.innerHTML = `
       <div class="hero${balance < 0 ? ' neg' : ''}">
         <div class="hero-top">
-          <span class="hero-left"><span class="hero-label">Balance</span>
-            <button type="button" class="eye-btn" id="eye-btn" aria-pressed="${this._showBal}" aria-label="${this._showBal ? 'Hide balance' : 'Show balance'}">${this._showBal ? ICONS.eye : ICONS.eyeOff}</button></span>
+          <span class="hero-left"><span class="hero-label">${t('Balance')}</span>
+            <button type="button" class="eye-btn" id="eye-btn" aria-pressed="${this._showBal}" aria-label="${this._showBal ? t('Hide balance') : t('Show balance')}">${this._showBal ? ICONS.eye : ICONS.eyeOff}</button></span>
           <span class="hero-month">${ICONS.cal}${this.esc(Formatter.monthLabel(ck))}</span>
         </div>
         <div class="hero-amount${Math.abs(balance) >= 100000 ? ' long' : ''}" data-count="${balance}" data-key="bal" data-sign="auto" data-big="1">${this.moneyBig(balance)}</div>
@@ -1428,8 +1672,10 @@ const UI = {
         ${meter}
       </div>
       <div class="stats${stats.length === 3 ? ' three' : ''}">${stats.map((h, n) => n === stats.length - 1 && n % 2 === 0 ? h.replace('class="stat ', 'class="stat wide ') : h).join('')}</div>
+      ${ck === Formatter.getMonthKey() ? this.dailyCard(balance) : ''}
       ${ck === Formatter.getMonthKey() && (income > 0 || Object.values(STATE.months).some(m => m.tx.some(t => t.salary))) ? this.savingsCard(this.savings(ck, cm, balance)) : ''}
-      ${ck === Formatter.getMonthKey() ? this.upcomingCard() : ''}`;
+      ${ck === Formatter.getMonthKey() ? this.upcomingCard() : ''}
+      ${ck === Formatter.getMonthKey() ? Goals.card() : ''}`;
 
     this.animateNumbers(el);
     const fill = el.querySelector('.meter-fill');
@@ -1437,7 +1683,7 @@ const UI = {
     this._lastPct = pct;
 
     const mini = $('mini-bal');
-    mini.textContent = `Balance ${this.money(balance, 'auto')}`;
+    mini.textContent = t('Balance {0}', this.money(balance, 'auto'));
     mini.classList.toggle('neg', balance < 0);
   },
 
@@ -1463,28 +1709,28 @@ const UI = {
   savingsCard(sv) {
     const row = (label, v, cls = '') => `<div class="sv-row ${cls}"><dt>${label}</dt><dd>${v}</dd></div>`;
     const notes = [];
-    if (sv.got && sv.avgPay) { const d = sv.got - sv.avgPay; notes.push(`Salary this month: <b>${Formatter.num(sv.got)} €</b>, ${Math.abs(d) < 0.5 ? 'the same as' : `${Formatter.num(Math.abs(d))} € ${d > 0 ? 'more' : 'less'} than`} your average.`); }
-    if (sv.saved) notes.push(`Already saved this month: <b>${Formatter.num(sv.saved)} €</b>, it is out of the balance above.`);
-    if (sv.total) notes.push(`Saved in total: <b>${Formatter.num(sv.total)} €</b>.`);
-    notes.push(sv.months
-      ? `Usual spending is your average monthly spending over the last ${sv.months} month${sv.months > 1 ? 's' : ''}, less what you already spent or scheduled this month. Savings are not counted as spending.`
-      : 'After your first full month, this also keeps back your usual monthly spending.');
-    if (!sv.payMonths) notes.push('Mark your pay as Salary when you add it, to get a forecast before payday.');
+    if (sv.got && sv.avgPay) { const d = sv.got - sv.avgPay; notes.push(t(Math.abs(d) < 0.5 ? 'Salary this month: <b>{0} €</b>, the same as your average.' : d > 0 ? 'Salary this month: <b>{0} €</b>, {1} € more than your average.' : 'Salary this month: <b>{0} €</b>, {1} € less than your average.', Formatter.num(sv.got), Formatter.num(Math.abs(d)))); }
+    if (sv.saved) notes.push(t('Already saved this month: <b>{0} €</b>, it is out of the balance above.', Formatter.num(sv.saved)));
+    if (sv.total) notes.push(t('Saved in total: <b>{0} €</b>.', Formatter.num(sv.total)));
+    notes.push(sv.months > 1 ? t('Usual spending is your average monthly spending over the last {0} months, less what you already spent or scheduled this month. Savings are not counted as spending.', sv.months)
+      : sv.months ? t('Usual spending is your spending last month, less what you already spent or scheduled this month. Savings are not counted as spending.')
+      : t('After your first full month, this also keeps back your usual monthly spending.'));
+    if (!sv.payMonths) notes.push(t('Mark your pay as Salary when you add it, to get a forecast before payday.'));
     return `<details class="save-card"${this._saveOpen ? ' open' : ''}>
         <summary>
           <span class="stat-ico save-ico">${ICONS.piggy}</span>
-          <span class="save-txt"><span class="stat-label">${sv.coming ? 'Can save after payday' : 'Can go to savings'}</span><span class="save-amt">${sv.save ? `${Formatter.num(sv.save)} €` : 'Nothing spare yet'}</span></span>
-          <span class="save-how">How?</span>
+          <span class="save-txt"><span class="stat-label">${sv.coming ? t('Can save after payday') : t('Can go to savings')}</span><span class="save-amt">${sv.save ? `${Formatter.num(sv.save)} €` : t('Nothing spare yet')}</span></span>
+          <span class="save-how">${t('How?')}</span>
         </summary>
         <dl class="save-break">
-          ${row('Balance now', this.money(sv.balance, 'auto'), 'sv-bal')}
-          ${sv.coming ? row(`Salary to come, your ${sv.payMonths}-month average`, this.money(sv.coming, '+')) : ''}
-          ${row('Monthly payments still due', this.money(sv.due, '-'))}
-          ${row('Usual spending still to come', this.money(sv.usual, '-'))}
-          ${row('Safety buffer, 10% of income', this.money(sv.buffer, '-'))}
-          ${row('Suggested to save', `${Formatter.num(sv.save)} €`, 'total')}
+          ${row(t('Balance now'), this.money(sv.balance, 'auto'), 'sv-bal')}
+          ${sv.coming ? row(t('Salary to come, your {0}-month average', sv.payMonths), this.money(sv.coming, '+')) : ''}
+          ${row(t('Monthly payments still due'), this.money(sv.due, '-'))}
+          ${row(t('Usual spending still to come'), this.money(sv.usual, '-'))}
+          ${row(t('Safety buffer, 10% of income'), this.money(sv.buffer, '-'))}
+          ${row(t('Suggested to save'), `${Formatter.num(sv.save)} €`, 'total')}
         </dl>
-        <p class="save-note">${notes.join(' ')} Rounded down to whole euros.</p>
+        <p class="save-note">${notes.join(' ')} ${t('Rounded down to whole euros.')}</p>
       </details>`;
   },
 
@@ -1495,15 +1741,56 @@ const UI = {
       .filter(x => x.days <= 7).sort((a, b) => a.ts - b.ts);
     if (!items.length) return '';
     const total = items.reduce((s, x) => s + x.r.amt, 0);
-    return `<section class="up-card" aria-label="Upcoming payments">
-        <div class="up-head"><span class="stat-label">Upcoming payments</span><small>${this.money(total, '-')} in 7 days</small></div>
+    return `<section class="up-card" aria-label="${t('Upcoming payments')}">
+        <div class="up-head"><span class="stat-label">${t('Upcoming payments')}</span><small>${t('{0} in 7 days', this.money(total, '-'))}</small></div>
         <ul class="up-list">${items.map(({ r, ts, days }) => {
           const d = new Date(ts);
-          const when = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+          const when = days <= 0 ? t('today') : days === 1 ? t('tomorrow') : t('in {0} days', days);
           return `<li class="up-item"><div class="up-main"><div class="up-name">${this.esc(r.desc)}</div>
             <div class="up-when${days <= 3 ? ' soon' : ''}">${when} · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}</div></div>
             <span class="up-amt">${this.money(r.amt, '-')}</span></li>`;
         }).join('')}</ul>
+      </section>`;
+  },
+
+  /* payday: the day of the month the last salary came; without a salary yet, the end of the month */
+  payday() {
+    const now = new Date(), today = new Date(now).setHours(0, 0, 0, 0);
+    const all = Object.values(STATE.months).flatMap(m => m.tx.filter(x => x.salary));
+    if (!all.length) return { ts: new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime(), salary: false };
+    const day = new Date(Math.max(...all.map(x => x.ts))).getDate();
+    const ck = Formatter.getMonthKey(), got = all.some(x => Formatter.getMonthKey(new Date(x.ts)) === ck);
+    let ts = Recurring.dueTs(ck, day);
+    ts = new Date(ts).setHours(0, 0, 0, 0);
+    if (got || ts < today) ts = new Date(Recurring.dueTs(Recurring.shift(ck, 1), day)).setHours(0, 0, 0, 0);   // late pay is not guessed: plan to the next one
+    return { ts, salary: true };
+  },
+  /* what can be spent per day until payday; spent today is added back so the figure holds all day */
+  daily(balance) {
+    const pd = this.payday(), today = new Date().setHours(0, 0, 0, 0), ck = Formatter.getMonthKey();
+    const days = Math.max(1, Math.round((pd.ts - today) / 864e5));
+    const due = Recurring.list.reduce((s, r) => { let n = 0; for (let k = Recurring.shift(r.posted, 1); Recurring.dueTs(k, r.day) < pd.ts; k = Recurring.shift(k, 1)) n++; return s + n * r.amt; }, 0);
+    const spent = (STATE.months[ck]?.tx || []).filter(x => x.type === 'expense' && this.dayKey(x.ts) === this.dayKey(Date.now())).reduce((s, x) => s + x.amt, 0);
+    const perDay = Math.max(0, (balance + spent - due) / days);
+    return { days, due, spent, perDay, left: perDay - spent, salary: pd.salary };
+  },
+  dailyCard(balance) {
+    const d = this.daily(balance);
+    if (balance === 0 && !d.spent) return '';
+    const sub = d.days === 1 ? t(d.salary ? 'last day before payday' : 'last day of the month')
+      : t(d.salary ? 'per day for {0} days until payday' : 'per day for {0} days until month end', d.days);
+    const used = d.perDay > 0 ? Math.min(100, d.spent / d.perDay * 100) : 100;
+    const row = (l, v) => `<div class="sv-row"><dt>${l}</dt><dd>${v}</dd></div>`;
+    return `<section class="up-card day-card" aria-label="${t('You can spend today')}">
+        <span class="stat-label">${t('You can spend today')}</span>
+        <div class="day-amt${d.perDay <= 0 ? ' zero' : ''}">${Formatter.num(d.perDay)} €</div>
+        <div class="day-sub">${sub}</div>
+        <div class="day-bar"><i class="${d.left < 0 ? 'over' : ''}" style="width:${used.toFixed(1)}%"></i></div>
+        <dl class="day-rows">
+          ${row(t('Spent today'), this.money(d.spent, '-'))}
+          ${row(t('Left today'), this.money(d.left, 'auto'))}
+          ${d.due ? row(t('Payments before payday'), this.money(d.due, '-')) : ''}
+        </dl>
       </section>`;
   },
 
@@ -1572,28 +1859,28 @@ const UI = {
     // day filter: one chip per day that has entries
     const days = [...new Set(order.map(i => this.dayKey(data.tx[i].ts)))];
     if (days.length > 1 || day) {
-      html += `<div class="days" role="group" aria-label="Filter by day">
-        <button type="button" class="dchip${day ? '' : ' active'}" data-day="" aria-pressed="${!day}"><b>All</b><small>days</small></button>
+      html += `<div class="days" role="group" aria-label="${t('Filter by day')}">
+        <button type="button" class="dchip${day ? '' : ' active'}" data-day="" aria-pressed="${!day}"><b>${t('All')}</b><small>${t('days')}</small></button>
         ${days.map(d => {
           const dt = new Date(d + 'T12:00');
-          return `<button type="button" class="dchip${d === day ? ' active' : ''}" data-day="${d}" aria-pressed="${d === day}" aria-label="${dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-GB', { weekday: 'short' })}</small></button>`;
+          return `<button type="button" class="dchip${d === day ? ' active' : ''}" data-day="${d}" aria-pressed="${d === day}" aria-label="${dt.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString(LOC, { weekday: 'short' })}</small></button>`;
         }).join('')}</div>`;
     }
 
     if (filtering) {
       const net = shown.reduce((s, i) => s + (data.tx[i].type === 'income' ? 1 : -1) * data.tx[i].amt, 0);
-      html += `<div class="results"><span><b>${shown.length}</b> found · ${this.money(net, 'auto')}</span><button type="button" class="link-btn" data-action="clear">Clear filters</button></div>`;
+      html += `<div class="results"><span>${t('<b>{0}</b> found · {1}', shown.length, this.money(net, 'auto'))}</span><button type="button" class="link-btn" data-action="clear">${t('Clear filters')}</button></div>`;
     } else if (data.carry !== 0) {
       html += `
-      <div class="carry-banner">${ICONS.carry}<span class="ttl">Carried from previous month</span>
+      <div class="carry-banner">${ICONS.carry}<span class="ttl">${t('Carried from previous month')}</span>
         <span class="amt">${this.money(data.carry, 'auto')}<small>≈ ${Formatter.bgn(data.carry)} BGN</small></span></div>`;
     }
 
     if (data.tx.length === 0) {
       html += `<div class="empty"><div class="empty-art">${ICONS.empty}</div>
-        <b>No transactions in ${this.esc(Formatter.monthLabel(key))}</b>
-        <p>${key === realCk ? 'Your income and expenses will show up here.' : 'Nothing was recorded this month.'}</p>
-        ${key === realCk ? `<button type="button" class="btn-primary" data-action="add">${ICONS.plus}Add the first one</button>` : ''}
+        <b>${t('No transactions in {0}', this.esc(Formatter.monthLabel(key)))}</b>
+        <p>${key === realCk ? t('Your income and expenses will show up here.') : t('Nothing was recorded this month.')}</p>
+        ${key === realCk ? `<button type="button" class="btn-primary" data-action="add">${ICONS.plus}${t('Add the first one')}</button>` : ''}
       </div>`;
     } else if (shown.length === 0) {
       // no match here: offer other months that do match the search
@@ -1602,8 +1889,8 @@ const UI = {
         .map(mk => [mk, STATE.months[mk].tx.filter(t => this.matches(t, q)).length])
         .filter(([, n]) => n) : [];
       html += `<div class="empty"><div class="empty-art">${ICONS.search}</div>
-        <b>No matches${day ? ' on this day' : ''}</b>
-        <p>${other.length ? 'Found in other months:' : 'Try another word, amount or day.'}</p>
+        <b>${day ? t('No matches on this day') : t('No matches')}</b>
+        <p>${other.length ? t('Found in other months:') : t('Try another word, amount or day.')}</p>
         ${other.length ? `<div class="elsewhere">${other.map(([mk, n]) => `<button type="button" class="link-btn" data-goto="${this.esc(mk)}">${this.esc(Formatter.monthLabel(mk))} · ${n}</button>`).join('')}</div>` : ''}
       </div>`;
     } else {
@@ -1619,9 +1906,9 @@ const UI = {
           <div class="tx-group">`;
         g.items.forEach(i => {
           const t = data.tx[i], desc = this.esc(t.desc), sign = t.type === 'income' ? '+' : '−';
-          html += `<div class="tx-item"><div class="tx-del-bg" aria-hidden="true">${ICONS.trash}Delete</div><button type="button" class="tx-row ${t.type}${t.ts === this._flashTs ? ' tx-new' : ''}" data-k="${k}" data-i="${i}" aria-label="${desc}, ${sign}${t.amt.toFixed(2)} euro. Open to edit or delete">
+          html += `<div class="tx-item"><div class="tx-del-bg" aria-hidden="true">${ICONS.trash}${window.t('Delete')}</div><button type="button" class="tx-row ${t.type}${t.ts === this._flashTs ? ' tx-new' : ''}" data-k="${k}" data-i="${i}" aria-label="${window.t('{0}, {1} euro. Open to edit or delete', desc, sign + Formatter.num(t.amt))}">
             <span class="tx-ico">${this.txIcon(t.type, t.salary)}</span>
-            <span class="tx-main"><span class="tx-desc">${desc}</span><span class="tx-meta">${Formatter.time(t.ts)}${t.salary ? ' · Salary' : ''}</span></span>
+            <span class="tx-main"><span class="tx-desc">${desc}</span><span class="tx-meta">${Formatter.time(t.ts)}${t.salary ? ' · ' + window.t('Salary') : ''}${t.goal && Goals.get(t.goal) ? ' · ' + this.esc(Goals.get(t.goal).name) : ''}</span></span>
             <span class="tx-amount"><span class="tx-eur">${sign}${Formatter.num(t.amt)} €</span><span class="tx-bgn">≈ ${Formatter.bgn(t.amt)} BGN</span></span>
           </button></div>`;
         });
@@ -1667,10 +1954,10 @@ const UI = {
   },
   dateLabel(k) {
     const d = new Date(k + 'T12:00'), off = Math.round((d - new Date(this.dayKey(Date.now()) + 'T12:00')) / 864e5);
-    if (off === 0) return 'Today';
-    if (off === -1) return 'Yesterday';
-    if (off === 1) return 'Tomorrow';
-    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    if (off === 0) return t('Today');
+    if (off === -1) return t('Yesterday');
+    if (off === 1) return t('Tomorrow');
+    return d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   },
   /* the picked day at the entry's own time of day (now for a new entry) */
   dateToTs(k, keepTs) {
@@ -1684,6 +1971,7 @@ const UI = {
     $('desc').value = t.desc;
     $('amount').value = t.amt.toFixed(2).replace('.', ',');
     this.updateTypeSelect(t.salary ? 'salary' : t.type);
+    this._goal = t.goal || '';
     STATE.editing = { monthKey, idx };
     this.syncForm();
     Sheet.open($('tx-sheet'));
@@ -1698,7 +1986,7 @@ const UI = {
     $('act-card').className = `act-card ${t.type}`;
     $('act-ico').innerHTML = this.txIcon(t.type, t.salary);
     $('act-desc').textContent = t.desc;
-    $('act-date').textContent = new Date(t.ts).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $('act-date').textContent = new Date(t.ts).toLocaleString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     $('act-amt').innerHTML = `${sign}${Formatter.num(t.amt)} €<small>≈ ${Formatter.bgn(t.amt)} BGN</small>`;
     Sheet.open($('act-sheet'));
   },
@@ -1706,7 +1994,7 @@ const UI = {
   async confirmDelete(k, i) {
     const t = STATE.months[k]?.tx[i];
     if (!t) return;
-    const ok = await Confirm.ask(`"${t.desc}" (${t.type === 'income' ? '+' : '−'}${Formatter.num(t.amt)} €) will be removed. You can undo right after.`);
+    const ok = await Confirm.ask(window.t('"{0}" ({1}) will be removed. You can undo right after.', t.desc, `${t.type === 'income' ? '+' : '−'}${Formatter.num(t.amt)} €`));
     if (ok) return this.removeTx(k, i);
     const item = this.itemEl(k, i);
     if (item) { item.classList.remove('armed'); item.querySelector('.tx-row').style.transform = ''; this.unswipe(item); }
@@ -1721,8 +2009,8 @@ const UI = {
   },
   syncForm() {
     const editing = !!STATE.editing;
-    $('form-title').textContent = editing ? 'Edit transaction' : 'New transaction';
-    $('add-label').textContent = editing ? 'Save changes' : 'Add transaction';
+    $('form-title').textContent = editing ? t('Edit transaction') : t('New transaction');
+    $('add-label').textContent = editing ? t('Save changes') : t('Add transaction');
     $('form-error').textContent = '';
     this.onAmountInput();
     this.renderSuggest();
@@ -1731,6 +2019,7 @@ const UI = {
     $('desc').value = '';
     $('amount').value = '';
     this.updateTypeSelect(this._lastType);
+    this._goal = '';
     STATE.editing = null;
   },
   updateTypeSelect(type) {
@@ -1738,6 +2027,15 @@ const UI = {
     $('type-seg').dataset.type = type;
     $('tx-form').dataset.type = type;
     document.querySelectorAll('#type-seg .seg-btn').forEach(b => b.setAttribute('aria-checked', String(b.dataset.type === type)));
+    this.renderGoalPick();
+  },
+  /* a Saving can go to a goal: one chip per goal plus None */
+  renderGoalPick() {
+    const box = $('goal-pick'), show = $('type').value === 'saving' && Goals.list.length > 0;
+    box.hidden = !show;
+    if (!show) return;
+    const chip = (id, label) => `<button type="button" class="chip" data-goal="${this.esc(id)}" aria-pressed="${(this._goal || '') === id}" style="--i:0">${this.esc(label)}</button>`;
+    box.innerHTML = chip('', t('No goal')) + Goals.list.map(g => chip(g.id, g.name)).join('');
   },
   onAmountInput() {
     const el = $('amount');
@@ -1747,16 +2045,19 @@ const UI = {
     const v = Formatter.parseAmount(clean);
     $('amount-bgn').textContent = `≈ ${Formatter.bgn(isNaN(v) ? 0 : v)} BGN`;
   },
-  /* recent descriptions of the chosen type as one-tap chips */
+  /* usual entries of the chosen type as one-tap chips: most used first, with the last amount; typing narrows them */
   renderSuggest() {
-    const type = $('type').value, seen = new Set(), out = [];
-    Object.keys(STATE.months).sort().reverse().forEach(k => STATE.months[k].tx.forEach(t => {
-      const key = t.desc.toLowerCase();
-      if ((t.salary ? 'salary' : t.type) !== type || out.length >= 8 || seen.has(key)) return;
-      seen.add(key); out.push(t.desc);
+    const type = $('type').value, q = $('desc').value.trim().toLocaleLowerCase(), by = new Map();
+    Object.values(STATE.months).forEach(m => m.tx.forEach(x => {
+      if ((x.salary ? 'salary' : x.type) !== type) return;
+      const key = x.desc.toLocaleLowerCase(), e = by.get(key);
+      if (!e) by.set(key, { desc: x.desc, amt: x.amt, ts: x.ts, n: 1 });
+      else { e.n++; if (x.ts > e.ts) Object.assign(e, { desc: x.desc, amt: x.amt, ts: x.ts }); }
     }));
+    const out = [...by.entries()].filter(([k]) => !q || (k.includes(q) && k !== q)).map(([, e]) => e)
+      .sort((a, b) => b.n - a.n || b.ts - a.ts).slice(0, 8);
     const box = $('suggest');
-    box.innerHTML = out.map((d, i) => `<button type="button" class="chip" style="--i:${i}">${this.esc(d)}</button>`).join('');
+    box.innerHTML = out.map((e, i) => `<button type="button" class="chip" style="--i:${i}" data-desc="${this.esc(e.desc)}" data-amt="${e.amt}">${this.esc(e.desc)}<small>${Formatter.num(e.amt)}</small></button>`).join('');
     box.hidden = !out.length;
   },
   fail(fieldId, msg) {
@@ -1771,16 +2072,17 @@ const UI = {
     const desc = $('desc').value.trim();
     const amt  = Formatter.parseAmount($('amount').value);
     const type = $('type').value;
-    if (!(amt > 0)) return this.fail('amount-field', 'Enter an amount');
-    if (amt > CONFIG.MAX_AMOUNT) return this.fail('amount-field', 'Amount is too large');
-    if (!desc) return this.fail('desc-field', 'Add a short description');
+    if (!(amt > 0)) return this.fail('amount-field', t('Enter an amount'));
+    if (amt > CONFIG.MAX_AMOUNT) return this.fail('amount-field', t('Amount is too large'));
+    if (!desc) return this.fail('desc-field', t('Add a short description'));
+    const goal = type === 'saving' && Goals.get(this._goal) ? this._goal : '';
     const isNew = !STATE.editing;
     const oldTs = isNew ? null : STATE.months[STATE.editing.monthKey]?.tx[STATE.editing.idx]?.ts;
     const ts = this.dateToTs(this._date || this.dayKey(Date.now()), oldTs);
     const ok = isNew
-      ? DataManager.addTransaction(desc, amt, type, ts)
-      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.idx, desc, amt, type, ts);
-    if (!ok) { $('form-error').textContent = 'Could not save. Try again.'; return; }
+      ? DataManager.addTransaction(desc, amt, type, ts, goal)
+      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.idx, desc, amt, type, ts, goal);
+    if (!ok) { $('form-error').textContent = t('Could not save. Try again.'); return; }
 
     this._flashTs = ts;
     this._lastType = type;
@@ -1792,7 +2094,7 @@ const UI = {
     buzz(14);
     Sheet.close($('tx-sheet'));
     this.render();
-    DataManager.showIndicator(isNew ? `Added ${type === 'income' || type === 'salary' ? '+' : '−'}${Formatter.num(amt)} €` : 'Changes saved');
+    DataManager.showIndicator(isNew ? t('Added {0}', `${type === 'income' || type === 'salary' ? '+' : '−'}${Formatter.num(amt)} €`) : t('Changes saved'));
   },
 
   removeTx(k, i) {
@@ -1803,7 +2105,7 @@ const UI = {
       if (!DataManager.deleteTransaction(k, i)) return;
       buzz([10, 40, 10]);
       this.render();
-      DataManager.showIndicator('Transaction deleted', { label: 'Undo', fn: () => {
+      DataManager.showIndicator(t('Transaction deleted'), { label: t('Undo'), fn: () => {
         m.tx.splice(Math.min(i, m.tx.length), 0, t);
         DataManager._recalcTotals(m);
         DataManager.save();
@@ -1938,7 +2240,7 @@ const FileManager = {
           m.tx.forEach(t => {
             const bgn  = Formatter.convertToBGN(t.amt);
             const sign = t.type === 'income' ? '+' : '-';
-            txt += `  [${Formatter.formatDate(t.ts)}|${t.ts}] ${sign}${t.amt.toFixed(2)} € (≈ ${bgn} BGN) - ${t.salary ? 'SALARY' : t.type.toUpperCase()} - ${t.desc}\n`;
+            txt += `  [${Formatter.formatDate(t.ts)}|${t.ts}] ${sign}${t.amt.toFixed(2)} € (≈ ${bgn} BGN) - ${t.salary ? 'SALARY' : t.type.toUpperCase()} - ${t.desc}${t.goal ? ` {goal:${t.goal}}` : ''}\n`;
           });
         }
         txt += '\n' + '='.repeat(50) + '\n\n';
@@ -1952,9 +2254,9 @@ const FileManager = {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
-      DataManager.showIndicator('✓ Backup downloaded');
+      DataManager.showIndicator(t('✓ Backup downloaded'));
     } catch (e) {
-      DataManager.showIndicator('✕ Export failed');
+      DataManager.showIndicator(t('✕ Export failed'));
     }
   },
 
@@ -1964,7 +2266,7 @@ const FileManager = {
       reader.onload = async e => {
         const imported = this.parseTxt(e.target.result);
         if (!imported || Object.keys(imported).length === 0) {
-          DataManager.showIndicator('✕ Invalid file format');
+          DataManager.showIndicator(t('✕ Invalid file format'));
           return;
         }
         const choice = await ImportChoice.ask(Object.keys(imported).length);
@@ -1992,11 +2294,11 @@ const FileManager = {
         UI.clearFilters();
         UI._enter = true;
         UI.render();
-        DataManager.showIndicator('✓ Imported successfully');
+        DataManager.showIndicator(t('✓ Imported successfully'));
       };
       reader.readAsText(file);
     } catch {
-      DataManager.showIndicator('✕ Import failed');
+      DataManager.showIndicator(t('✕ Import failed'));
     }
   },
 
@@ -2022,7 +2324,8 @@ const FileManager = {
           const m = line.match(/\[(.*?)\|(\d+)\]\s*([\+\-])(\d+\.?\d*)\s*€.*?-\s*(INCOME|EXPENSE|SAVING|SALARY)\s*-\s*(.*)/i);
           if (m) {
             const ts = parseInt(m[2]);
-            if (!isNaN(ts)) txs.push(DataManager._tx(m[6].trim(), parseFloat(m[4]), m[5].toLowerCase(), ts));
+            const g = m[6].match(/^(.*?)\s*\{goal:([\w-]+)\}$/);
+            if (!isNaN(ts)) txs.push(DataManager._tx((g ? g[1] : m[6]).trim(), parseFloat(m[4]), m[5].toLowerCase(), ts, g && g[2]));
           }
         }
       }
@@ -2042,7 +2345,7 @@ txSheet.addEventListener('close', () => UI.clearForm());
 const Recurring = {
   KEY: 'salary-tracker-recurring-v1',
   list: (() => { try { const v = JSON.parse(localStorage.getItem('salary-tracker-recurring-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
-  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator('✕ Save failed'); } },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator(t('✕ Save failed')); } },
   shift(k, n) { const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return Formatter.getMonthKey(d); },
   // the day clamps to the month's last day (31 → 30 Nov, 28 Feb)
   dueTs(k, day) { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, Math.min(day, new Date(y, m, 0).getDate()), 9, 0).getTime(); },
@@ -2085,7 +2388,7 @@ const Recurring = {
     $('rec-amt').value = r ? r.amt.toFixed(2).replace('.', ',') : '';
     $('rec-day').value = r ? r.day : '';
     $('rec-error').textContent = '';
-    $('rec-submit').textContent = r ? 'Save changes' : 'Add monthly payment';
+    $('rec-submit').textContent = r ? t('Save changes') : t('Add monthly payment');
     $('rec-cancel').hidden = !r;
     this.render();
     if (r) $('rec-desc').focus();
@@ -2100,10 +2403,10 @@ const Recurring = {
     $('rec-list').innerHTML = this.list.slice().sort((a, b) => a.day - b.day).map(r => `
       <div class="rec-item${r.id === this.editing ? ' editing' : ''}">
         <div class="rec-main"><div class="rec-name">${UI.esc(r.desc)}</div>
-          <div class="rec-when">Every month on day ${r.day}, next on ${new Date(this.next(r)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div></div>
+          <div class="rec-when">${t('Every month on day {0}, next on {1}', r.day, new Date(this.next(r)).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }))}</div></div>
         <span class="rec-amt">−${Formatter.num(r.amt)} €</span>
-        <button type="button" class="rec-ed" data-id="${UI.esc(r.id)}" aria-label="Edit ${UI.esc(r.desc)}">${ICONS.edit}</button>
-        <button type="button" class="rec-del" data-id="${UI.esc(r.id)}" aria-label="Remove ${UI.esc(r.desc)}">${ICONS.trash}</button>
+        <button type="button" class="rec-ed" data-id="${UI.esc(r.id)}" aria-label="${t('Edit {0}', UI.esc(r.desc))}">${ICONS.edit}</button>
+        <button type="button" class="rec-del" data-id="${UI.esc(r.id)}" aria-label="${t('Remove {0}', UI.esc(r.desc))}">${ICONS.trash}</button>
       </div>`).join('');
   }
 };
@@ -2114,15 +2417,14 @@ $('rec-form').addEventListener('submit', e => {
   e.preventDefault();
   const desc = $('rec-desc').value.trim(), amt = Formatter.parseAmount($('rec-amt').value), day = Number($('rec-day').value);
   const fail = (id, msg) => { $('rec-error').textContent = msg; $(id).focus(); buzz([12, 50, 12]); };
-  if (!desc) return fail('rec-desc', 'Give it a name');
-  if (!Security.validateInput(desc, amt, 'expense')) return fail('rec-amt', 'Enter an amount between 0.01 and 999 999.99');
-  if (!Number.isInteger(day) || day < 1 || day > 31) return fail('rec-day', 'Pick a day from 1 to 31');
+  if (!desc) return fail('rec-desc', t('Give it a name'));
+  if (!Security.validateInput(desc, amt, 'expense')) return fail('rec-amt', t('Enter an amount between 0,01 and 999.999,99'));
+  if (!Number.isInteger(day) || day < 1 || day > 31) return fail('rec-day', t('Pick a day from 1 to 31'));
   const editing = Recurring.editing;
   const posted = editing ? Recurring.update(editing, Security.sanitizeInput(desc), amt, day) : Recurring.add(Security.sanitizeInput(desc), amt, day);
   Recurring.edit(null);
   UI.render();
-  const n = posted ? `, and ${posted} payment${posted > 1 ? 's' : ''} posted` : '';
-  DataManager.showIndicator(editing ? `Changes saved${n}` : posted ? `Added${n}` : 'Monthly payment added');
+  DataManager.showIndicator((editing ? t('Changes saved') : t('Monthly payment added')) + (posted ? ' · ' + t('{0} posted now', posted) : ''));
 });
 $('rec-cancel').addEventListener('click', () => Recurring.edit(null));
 $('rec-list').addEventListener('click', async e => {
@@ -2131,10 +2433,99 @@ $('rec-list').addEventListener('click', async e => {
   const b = e.target.closest('.rec-del');
   if (!b) return;
   const r = Recurring.list.find(x => x.id === b.dataset.id);
-  if (!r || !await Confirm.ask(`"${r.desc}" will stop being added each month. Entries already added stay.`)) return;
+  if (!r || !await Confirm.ask(t('"{0}" will stop being added each month. Entries already added stay.', r.desc))) return;
   Recurring.remove(r.id);
   if (Recurring.editing === r.id) Recurring.edit(null); else Recurring.render();
   UI.render();
+});
+
+/* Goals: savings targets; a Saving entry with goal:id counts toward it. Stored apart from the months like Recurring */
+const Goals = {
+  KEY: 'salary-tracker-goals-v1',
+  list: (() => { try { const v = JSON.parse(localStorage.getItem('salary-tracker-goals-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator(t('✕ Save failed')); } },
+  get(id) { return id ? this.list.find(g => g.id === id) : null; },
+  saved(id) { return Object.values(STATE.months).reduce((s, m) => s + m.tx.reduce((a, x) => a + (x.goal === id && x.type === 'saving' ? x.amt : 0), 0), 0); },
+  /* finish date at the pace of the last 3 months with savings to this goal */
+  eta(g, have) {
+    const per = Object.keys(STATE.months).sort().map(k => STATE.months[k].tx.reduce((a, x) => a + (x.goal === g.id && x.type === 'saving' ? x.amt : 0), 0));
+    const first = per.findIndex(v => v > 0);
+    if (first < 0) return null;
+    const recent = per.slice(Math.max(first, per.length - 3)), pace = recent.reduce((a, b) => a + b, 0) / recent.length;
+    const d = new Date(); d.setMonth(d.getMonth() + Math.ceil((g.target - have) / pace));
+    return d;
+  },
+  editing: null,
+  edit(g) {
+    this.editing = g ? g.id : null;
+    $('goal-name').value = g ? g.name : '';
+    $('goal-target').value = g ? g.target.toFixed(2).replace('.', ',') : '';
+    $('goal-error').textContent = '';
+    $('goal-submit').textContent = g ? t('Save changes') : t('Add goal');
+    $('goal-cancel').hidden = !g;
+    this.render();
+    if (g) $('goal-name').focus();
+  },
+  render() {
+    $('goal-list').innerHTML = this.list.map(g => `
+      <div class="rec-item${g.id === this.editing ? ' editing' : ''}">
+        <div class="rec-main"><div class="rec-name">${UI.esc(g.name)}</div>
+          <div class="rec-when">${t('{0} of {1} €', Formatter.num(this.saved(g.id)), Formatter.num(g.target))}</div></div>
+        <button type="button" class="rec-ed" data-id="${UI.esc(g.id)}" aria-label="${t('Edit {0}', UI.esc(g.name))}">${ICONS.edit}</button>
+        <button type="button" class="rec-del" data-id="${UI.esc(g.id)}" aria-label="${t('Remove {0}', UI.esc(g.name))}">${ICONS.trash}</button>
+      </div>`).join('');
+  },
+  card() {
+    if (!this.list.length) return '';
+    return `<section class="up-card" aria-label="${t('Savings goals')}">
+        <div class="up-head"><span class="stat-label">${t('Savings goals')}</span><button type="button" class="link-btn" data-action="goals">${t('Manage')}</button></div>
+        ${this.list.map(g => {
+          const have = this.saved(g.id), pct = Math.min(100, have / g.target * 100), done = have >= g.target, eta = done ? null : this.eta(g, have);
+          return `<div class="goal-item${done ? ' done' : ''}">
+            <div class="goal-top"><span class="up-name">${UI.esc(g.name)}</span><span class="goal-pct">${Math.floor(pct)}%</span></div>
+            <div class="goal-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+            <div class="up-when">${t('{0} of {1} €', Formatter.num(have), Formatter.num(g.target))} · ${done ? t('Goal reached')
+              : eta ? t('done by {0} at this pace', eta.toLocaleDateString(LOC, { month: 'long', year: 'numeric' })) : t('add Saving entries to this goal to see when you reach it')}</div>
+          </div>`;
+        }).join('')}
+      </section>`;
+  }
+};
+const goalSheet = $('goal-sheet');
+Sheet.init(goalSheet);
+const openGoals = () => { Goals.edit(null); Sheet.open(goalSheet); };
+$('goal-btn').addEventListener('click', () => { Sheet.close(setSheet); openGoals(); });
+$('goal-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = Security.sanitizeInput($('goal-name').value).slice(0, 60), target = Formatter.parseAmount($('goal-target').value);
+  const fail = (id, msg) => { $('goal-error').textContent = msg; $(id).focus(); buzz([12, 50, 12]); };
+  if (!name) return fail('goal-name', t('Give it a name'));
+  if (!Security.validateInput(name, target, 'saving')) return fail('goal-target', t('Enter an amount between 0,01 and 999.999,99'));
+  const g = Goals.get(Goals.editing);
+  if (g) Object.assign(g, { name, target }); else Goals.list.push({ id: 'g' + Date.now().toString(36), name, target });
+  Goals.save();
+  Goals.edit(null);
+  UI.render();
+  DataManager.showIndicator(g ? t('Changes saved') : t('Goal added'));
+});
+$('goal-cancel').addEventListener('click', () => Goals.edit(null));
+$('goal-list').addEventListener('click', async e => {
+  const ed = e.target.closest('.rec-ed');
+  if (ed) return Goals.edit(Goals.get(ed.dataset.id));
+  const b = e.target.closest('.rec-del');
+  const g = b && Goals.get(b.dataset.id);
+  if (!g || !await Confirm.ask(t('"{0}" will be removed. Savings already added stay.', g.name))) return;
+  Goals.list = Goals.list.filter(x => x.id !== g.id);
+  Goals.save();
+  if (Goals.editing === g.id) Goals.edit(null); else Goals.render();
+  UI.render();
+});
+$('goal-pick').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  UI._goal = c.dataset.goal;
+  buzz(5);
+  UI.renderGoalPick();
 });
 
 /* DateWheel: 241 day tiles (180 back, 60 ahead of the opened date), snapped to a centre lens */
@@ -2145,7 +2536,7 @@ const DateWheel = {
     for (let i = -180; i <= 60; i++) {
       const d = new Date(c); d.setDate(c.getDate() + i);
       const dk = UI.dayKey(d.getTime());
-      html.push(`<button type="button" class="dday${dk === today ? ' today' : ''}${d.getDate() === 1 ? ' m1' : ''}" role="option" tabindex="-1" data-d="${dk}" aria-selected="false" aria-label="${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}"><small>${dk === today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${MONTH_NAMES[d.getMonth()]}</small></button>`);
+      html.push(`<button type="button" class="dday${dk === today ? ' today' : ''}${d.getDate() === 1 ? ' m1' : ''}" role="option" tabindex="-1" data-d="${dk}" aria-selected="false" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}"><small>${dk === today ? t('Today') : d.toLocaleDateString(LOC, { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${MONTH_NAMES[d.getMonth()]}</small></button>`);
     }
     this.el.innerHTML = html.join('');
     this.items = [...this.el.children]; this.sel = -1; this.styled.clear();
@@ -2196,7 +2587,7 @@ $('settings-btn').addEventListener('click', () => Sheet.open(setSheet));
 
 $('tx-form').addEventListener('submit', e => { e.preventDefault(); UI.addTransaction(); });
 $('amount').addEventListener('input', () => { UI.onAmountInput(); $('form-error').textContent = ''; });
-$('desc').addEventListener('input', () => { $('form-error').textContent = ''; });
+$('desc').addEventListener('input', () => { $('form-error').textContent = ''; UI.renderSuggest(); });
 $('amount').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('desc').focus(); } });
 const actSheet = $('act-sheet');
 Sheet.init(actSheet);
@@ -2208,7 +2599,7 @@ $('act-del').addEventListener('click', () => { const a = UI._act; Sheet.close(ac
 const ImportChoice = {
   d: $('import-sheet'),
   ask(n) {
-    $('import-body').textContent = `The file holds ${n} ${n === 1 ? 'month' : 'months'}. Merge adds the entries you don't have yet. Replace deletes everything here first.`;
+    $('import-body').textContent = t("The file holds {0}. Merge adds the entries you don't have yet. Replace deletes everything here first.", n === 1 ? t('1 month') : t('{0} months', n));
     return new Promise(res => {
       let pick = null;
       $('import-merge').onclick = () => { pick = 'merge'; Sheet.close(this.d); };
@@ -2238,7 +2629,7 @@ document.querySelectorAll('#type-seg .seg-btn').forEach(b => b.addEventListener(
   UI.renderSuggest();
 }));
 /* slide a finger across a segmented control to switch, no tap needed */
-document.querySelectorAll('.seg').forEach(seg => {
+document.querySelectorAll('.seg:not(#lang-seg)').forEach(seg => {
   let on = false;
   seg.addEventListener('pointerdown', () => { on = true; });
   seg.addEventListener('pointermove', e => {
@@ -2251,9 +2642,11 @@ document.querySelectorAll('.seg').forEach(seg => {
 $('suggest').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
-  $('desc').value = chip.textContent;
+  $('desc').value = chip.dataset.desc;
+  if (!$('amount').value) { $('amount').value = Number(chip.dataset.amt).toFixed(2).replace('.', ','); UI.onAmountInput(); }
   $('form-error').textContent = '';
-  if (!$('amount').value) $('amount').focus();
+  buzz(5);
+  UI.renderSuggest();
 });
 
 $('months-nav').addEventListener('click', e => { const b = e.target.closest('.mchip'); if (b) UI.switchMonth(b.dataset.k); });
@@ -2268,7 +2661,7 @@ function showBalance(show) {
   const b = $('eye-btn');
   if (b) {
     b.setAttribute('aria-pressed', show);
-    b.setAttribute('aria-label', show ? 'Hide balance' : 'Show balance');
+    b.setAttribute('aria-label', show ? t('Hide balance') : t('Show balance'));
     b.innerHTML = show ? ICONS.eye : ICONS.eyeOff;
   }
   clearTimeout(showBalance.t);
@@ -2290,6 +2683,7 @@ $('list').addEventListener('click', e => {
   if (go) return UI.switchMonth(go.dataset.goto);
   if (e.target.closest('[data-action="add"]')) UI.openNew();
 });
+$('summary').addEventListener('click', e => { if (e.target.closest('[data-action="goals"]')) openGoals(); });
 
 let searchT;
 $('search').addEventListener('input', e => {
@@ -2416,11 +2810,11 @@ const Guide = {
   SEEN_KEY: 'salary-tracker-guide-seen',
   STEPS: [
     { sel: '.topbar-in',   title: 'Welcome to myBalance €', body: 'Your personal finance tracker. Everything is stored locally in your browser — no account, no server, no data leaves your device.' },
-    { sel: '#summary',     title: 'Your month at a glance', body: 'Balance, income, spending and how much of your money is already spent — in EUR and BGN.' },
+    { sel: '#summary',     title: 'Your month at a glance', body: 'Balance, what you can spend today, income, spending and your goals — in EUR and BGN.' },
     { sel: '#months-nav',  title: 'Switch months',          body: 'Tap a month here. On a phone you can also swipe left or right anywhere on the page.' },
     { sel: '#list',        title: 'Your transactions',      body: 'Grouped by day, newest first. Tap an entry to edit or delete it, or swipe it left to delete. Deletes ask first and can be undone.' },
-    { sel: '#fab, #new-btn', title: 'Add in seconds',       body: 'Tap + to add income or an expense. Your recent descriptions appear as one-tap shortcuts.' },
-    { sel: '#settings-btn', title: 'Theme & backup',        body: 'Pick Auto, Light or Dark theme, and download or restore a .txt backup of all your data.' }
+    { sel: '#fab, #new-btn', title: 'Add in seconds',       body: 'Tap + to add income or an expense. Your usual entries appear as one-tap shortcuts with their last amount.' },
+    { sel: '#settings-btn', title: 'Settings',              body: 'Language, theme, monthly payments, savings goals and a .txt backup of all your data.' }
   ],
   _step: 0, _open: false,
   init() {
@@ -2434,10 +2828,10 @@ const Guide = {
   _show(n) {
     const step = this.STEPS[n];
     const target = [...document.querySelectorAll(step.sel)].find(el => el.getClientRects().length);
-    $('guide-title').textContent   = step.title;
-    $('guide-body').textContent    = step.body;
+    $('guide-title').textContent   = t(step.title);
+    $('guide-body').textContent    = t(step.body);
     $('guide-counter').textContent = `${n + 1} / ${this.STEPS.length}`;
-    $('guide-next').textContent    = n === this.STEPS.length - 1 ? 'Finish' : 'Next';
+    $('guide-next').textContent    = n === this.STEPS.length - 1 ? t('Finish') : t('Next');
 
     const hl = $('guide-highlight'), tt = $('guide-tooltip');
     hl.style.display = 'block';
@@ -2472,6 +2866,26 @@ const Guide = {
   }
 };
 
+/* ════════════ LANGUAGE ════════════ */
+(function translatePage() {
+  document.documentElement.lang = LANG;
+  $('lang-seg').dataset.lang = LANG;
+  $('lang-seg').querySelectorAll('.seg-btn').forEach(b => {
+    b.setAttribute('aria-checked', String(b.dataset.lang === LANG));
+    b.addEventListener('click', () => {
+      if (b.dataset.lang === LANG) return;
+      try { localStorage.setItem('salary-tracker-lang', b.dataset.lang); } catch {}
+      location.reload();
+    });
+  });
+  if (LANG === 'en') return;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (k && I18N[LANG][k]) n.nodeValue = n.nodeValue.replace(k, I18N[LANG][k]); }
+  document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(el => ['placeholder', 'aria-label', 'title'].forEach(a => {
+    const v = el.getAttribute(a); if (v && I18N[LANG][v]) el.setAttribute(a, I18N[LANG][v]);
+  }));
+})();
+
 /* ════════════ BOOT ════════════ */
 Theme.init();
 UI.clearForm();
@@ -2485,8 +2899,8 @@ Guide.init();
   const el = $('live-date');
   if (el) {
     const now = new Date();
-    const full  = now.toLocaleString('en-GB', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12: false });
-    const short = now.toLocaleString('en-GB', { hour:'2-digit', minute:'2-digit', hour12: false });
+    const full  = now.toLocaleString(LOC, { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12: false });
+    const short = now.toLocaleString(LOC, { hour:'2-digit', minute:'2-digit', hour12: false });
     el.innerHTML = `<span class="full">${full}</span><span class="short">${short}</span>`;
   }
   if (Recurring.apply()) UI.render();
