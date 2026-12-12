@@ -180,6 +180,10 @@
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--income); animation: livePulse 2s ease-out infinite; }
     .mini-bal { opacity: 0; transform: translateY(8px); font-weight: 700; color: var(--text); font-size: .8rem; }
     .mini-bal.neg { color: var(--expense); }
+    /* tap the amount itself to show or hide it, also from the top bar after scrolling */
+    .hero-amount, .hero-bgn, .show-mini .mini-bal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .mini-bal { pointer-events: none; }
+    .show-mini .mini-bal { pointer-events: auto; }
     .show-mini .mini-bal { opacity: 1; transform: none; }
     .show-mini .brand-sub { opacity: 0; transform: translateY(-8px); }
 
@@ -901,7 +905,7 @@
       <div class="brand-lines">
         <h1 class="brand-name" aria-label="RTDN myBalance €"><span class="brand-word">myBalance</span><span class="brand-euro">€</span></h1>
         <div class="brand-sub"><span class="brand-tag">RTDN</span><span class="live-dot" aria-hidden="true"></span><span id="live-date"></span></div>
-        <div class="mini-bal" id="mini-bal" aria-hidden="true"></div>
+        <div class="mini-bal" id="mini-bal" role="button" tabindex="-1"></div>
       </div>
     </div>
     <button type="button" class="btn-primary btn-new" id="new-btn">
@@ -1265,7 +1269,7 @@ const I18N = {
     'Clear filters': 'Изчисти филтрите', 'Carried from previous month': 'Пренесено от предишния месец',
     'No transactions in {0}': 'Няма транзакции за {0}', 'Your income and expenses will show up here.': 'Тук ще се появят приходите и разходите ти.',
     'Nothing was recorded this month.': 'Този месец няма записи.', 'Add the first one': 'Добави първата',
-    'No matches': 'Няма съвпадения', 'No matches on this day': 'Няма съвпадения в този ден',
+    'No matches': 'Няма съвпадения', 'No matches on this day': 'Няма съвпадения в този ден', 'Nothing on this day yet': 'Още няма записи за този ден', 'Tap All to see the whole month.': 'Докосни „Всички“, за да видиш целия месец.',
     'Found in other months:': 'Намерено в други месеци:', 'Try another word, amount or day.': 'Опитай друга дума, сума или ден.',
     '{0}, {1} euro. Open to edit or delete': '{0}, {1} евро. Отвори, за да редактираш или изтриеш',
     'Edit transaction': 'Редактирай транзакция', 'Save changes': 'Запази промените', 'Enter an amount': 'Въведи сума',
@@ -1350,7 +1354,7 @@ const I18N = {
     'Clear filters': 'Cancella filtri', 'Carried from previous month': 'Riportato dal mese precedente',
     'No transactions in {0}': 'Nessuna transazione in {0}', 'Your income and expenses will show up here.': 'Qui compariranno le tue entrate e spese.',
     'Nothing was recorded this month.': 'Niente registrato questo mese.', 'Add the first one': 'Aggiungi la prima',
-    'No matches': 'Nessun risultato', 'No matches on this day': 'Nessun risultato in questo giorno',
+    'No matches': 'Nessun risultato', 'No matches on this day': 'Nessun risultato in questo giorno', 'Nothing on this day yet': 'Ancora niente in questo giorno', 'Tap All to see the whole month.': 'Tocca "Tutti" per vedere tutto il mese.',
     'Found in other months:': 'Trovato in altri mesi:', 'Try another word, amount or day.': "Prova un'altra parola, importo o giorno.",
     '{0}, {1} euro. Open to edit or delete': '{0}, {1} euro. Apri per modificare o eliminare',
     'Edit transaction': 'Modifica transazione', 'Save changes': 'Salva modifiche', 'Enter an amount': 'Inserisci un importo',
@@ -1389,7 +1393,7 @@ const STATE = {
   editing: null,
   query: '',
   day: '',
-  selectedMonth: null,
+  selectedMonth: null,   // day: set to today at boot
   lastActionTime: Date.now(),
   renderTimeout: null
 };
@@ -1682,6 +1686,7 @@ const UI = {
     if (fill) setTimeout(() => { fill.style.transform = `scaleX(${pct / 100})`; }, 40);
     this._lastPct = pct;
 
+    heroObs.disconnect(); heroObs.observe(el.querySelector('.hero'));   // render runs after a timeout, so heroObs exists by then
     const mini = $('mini-bal');
     mini.textContent = t('Balance {0}', this.money(balance, 'auto'));
     mini.classList.toggle('neg', balance < 0);
@@ -1836,8 +1841,10 @@ const UI = {
     $('list').className = still() ? '' : 'filtering';
     this.renderList();
   },
-  clearFilters() {
-    STATE.query = ''; STATE.day = '';
+  /* the current month opens on today; other months show all days */
+  defaultDay(k) { return k === Formatter.getMonthKey() ? this.dayKey(Date.now()) : ''; },
+  clearFilters(day = '') {
+    STATE.query = ''; STATE.day = day;
     $('search').value = '';
     $('search-clear').hidden = true;
   },
@@ -1858,6 +1865,7 @@ const UI = {
     let html = '';
     // day filter: one chip per day that has entries
     const days = [...new Set(order.map(i => this.dayKey(data.tx[i].ts)))];
+    if (day && !days.includes(day)) days.push(day), days.sort().reverse();   // today has a chip before its first entry
     if (days.length > 1 || day) {
       html += `<div class="days" role="group" aria-label="${t('Filter by day')}">
         <button type="button" class="dchip${day ? '' : ' active'}" data-day="" aria-pressed="${!day}"><b>${t('All')}</b><small>${t('days')}</small></button>
@@ -1867,10 +1875,10 @@ const UI = {
         }).join('')}</div>`;
     }
 
-    if (filtering) {
+    if (q) {
       const net = shown.reduce((s, i) => s + (data.tx[i].type === 'income' ? 1 : -1) * data.tx[i].amt, 0);
       html += `<div class="results"><span>${t('<b>{0}</b> found · {1}', shown.length, this.money(net, 'auto'))}</span><button type="button" class="link-btn" data-action="clear">${t('Clear filters')}</button></div>`;
-    } else if (data.carry !== 0) {
+    } else if (data.carry !== 0 && !day) {
       html += `
       <div class="carry-banner">${ICONS.carry}<span class="ttl">${t('Carried from previous month')}</span>
         <span class="amt">${this.money(data.carry, 'auto')}<small>≈ ${Formatter.bgn(data.carry)} BGN</small></span></div>`;
@@ -1889,8 +1897,8 @@ const UI = {
         .map(mk => [mk, STATE.months[mk].tx.filter(t => this.matches(t, q)).length])
         .filter(([, n]) => n) : [];
       html += `<div class="empty"><div class="empty-art">${ICONS.search}</div>
-        <b>${day ? t('No matches on this day') : t('No matches')}</b>
-        <p>${other.length ? t('Found in other months:') : t('Try another word, amount or day.')}</p>
+        <b>${day && !q ? t('Nothing on this day yet') : day ? t('No matches on this day') : t('No matches')}</b>
+        <p>${other.length ? t('Found in other months:') : day && !q ? t('Tap All to see the whole month.') : t('Try another word, amount or day.')}</p>
         ${other.length ? `<div class="elsewhere">${other.map(([mk, n]) => `<button type="button" class="link-btn" data-goto="${this.esc(mk)}">${this.esc(Formatter.monthLabel(mk))} · ${n}</button>`).join('')}</div>` : ''}
       </div>`;
     } else {
@@ -1925,7 +1933,7 @@ const UI = {
     const cur = this.current();
     if (key === cur) return;
     this._dir = key > cur ? 1 : -1;
-    STATE.day = '';   // a day belongs to one month; the search text stays
+    STATE.day = this.defaultDay(key);   // a day belongs to one month; the search text stays
     STATE.selectedMonth = key === Formatter.getMonthKey() ? null : key;
     buzz(6);
     this.render();
@@ -2089,7 +2097,7 @@ const UI = {
     // show the month the entry landed in
     const k = Formatter.getMonthKey(new Date(ts)), target = k === Formatter.getMonthKey() ? null : k;
     if (STATE.selectedMonth !== target) { this._dir = k > this.current() ? 1 : -1; STATE.selectedMonth = target; }
-    this.clearFilters();
+    this.clearFilters(this.dayKey(ts));   // show the day the entry landed on
     STATE.editing = null;
     buzz(14);
     Sheet.close($('tx-sheet'));
@@ -2291,7 +2299,7 @@ const FileManager = {
         DataManager.refreshAllCarries();
         DataManager.save();
         STATE.selectedMonth = null;
-        UI.clearFilters();
+        UI.clearFilters(UI.defaultDay(Formatter.getMonthKey()));
         UI._enter = true;
         UI.render();
         DataManager.showIndicator(t('✓ Imported successfully'));
@@ -2665,10 +2673,11 @@ function showBalance(show) {
     b.innerHTML = show ? ICONS.eye : ICONS.eyeOff;
   }
   clearTimeout(showBalance.t);
-  if (show) showBalance.t = setTimeout(() => showBalance(false), 5000);   // hides itself again after 5 s
+  if (show) showBalance.t = setTimeout(() => showBalance(false), 30000);   // hides itself again after 30 s
 }
+$('mini-bal').addEventListener('click', () => { showBalance(!UI._showBal); buzz(6); });
 $('summary').addEventListener('click', e => {
-  if (!e.target.closest('#eye-btn')) return;
+  if (!e.target.closest('#eye-btn, .hero-amount, .hero-bgn')) return;
   showBalance(!UI._showBal);
   buzz(6);
 });
@@ -2688,6 +2697,7 @@ $('summary').addEventListener('click', e => { if (e.target.closest('[data-action
 let searchT;
 $('search').addEventListener('input', e => {
   STATE.query = e.target.value;
+  if (e.target.value) STATE.day = '';   // a search looks through the whole month
   $('search-clear').hidden = !e.target.value;
   clearTimeout(searchT);
   searchT = setTimeout(() => UI.refreshList(), 140);
@@ -2801,9 +2811,10 @@ if (window.visualViewport) {
 document.querySelectorAll('dialog.sheet').forEach(d => d.addEventListener('focusin', e => {
   if (e.target.matches('input')) setTimeout(() => e.target.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }), 320);
 }));
-new IntersectionObserver(([e]) => {
+/* the balance card is redrawn on each render, so UI.renderSummary re-points this at the new one */
+const heroObs = new IntersectionObserver(([e]) => {
   $('topbar').classList.toggle('show-mini', !e.isIntersecting && e.boundingClientRect.top < 0);
-}, { rootMargin: '-72px 0px 0px 0px' }).observe($('summary'));
+}, { rootMargin: '-72px 0px 0px 0px' });
 
 /* ════════════ GUIDE TOUR ════════════ */
 const Guide = {
@@ -2889,6 +2900,7 @@ const Guide = {
 /* ════════════ BOOT ════════════ */
 Theme.init();
 UI.clearForm();
+STATE.day = UI.defaultDay(Formatter.getMonthKey());
 Recurring.apply();
 UI.render();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Recurring.apply()) UI.render(); });
