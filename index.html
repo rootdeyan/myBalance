@@ -177,7 +177,7 @@
       grid-area: 2 / 1; display: flex; align-items: center; gap: 7px;
       font-size: .72rem; color: var(--text2);
       white-space: nowrap; overflow: hidden; margin-top: 2px;
-      transition: opacity .3s, transform .4s var(--ease-out), filter .35s var(--ease-out);
+      transition: opacity .3s, transform .4s var(--ease-out);
     }
     .brand-tag { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: .66rem; letter-spacing: 2.4px; color: var(--text3); }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--income); animation: livePulse 2s ease-out infinite; }
@@ -247,9 +247,11 @@
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .hero-left { display: flex; align-items: center; gap: 6px; }
     /* balance stays blurred until the eye is tapped; never saved, so it is hidden again on every visit */
-    .hero-amount, .hero-bgn { transition: filter .35s var(--ease-out); }
-    .bal-hidden :is(.hero-amount, .hero-bgn, .mini-bal, .sv-bal dd) { filter: blur(10px); user-select: none; }
-    .sv-bal dd { transition: filter .35s var(--ease-out); }
+    /* hidden balance: transparent digits under dots (not blur), so the shape of the number does not show and taps still land */
+    .bal-hidden :is(.hero-amount, .hero-bgn, .mini-amt, .sv-bal dd) { position: relative; -webkit-text-fill-color: transparent; user-select: none; }
+    .bal-hidden :is(.hero-amount, .mini-amt, .sv-bal dd)::after { content: '•••• €'; position: absolute; left: 0; -webkit-text-fill-color: currentColor; letter-spacing: 1px; }
+    .bal-hidden .hero-bgn::after { content: '≈ •••• BGN'; position: absolute; left: 0; -webkit-text-fill-color: currentColor; }
+    .bal-hidden .sv-bal dd::after { left: auto; right: 0; }
     .save-card { margin-top: 10px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
     .save-card summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; border-radius: inherit; }
     .save-card summary::-webkit-details-marker { display: none; }
@@ -1747,7 +1749,7 @@ const UI = {
 
     heroObs.disconnect(); heroObs.observe(el.querySelector('.hero'));   // render runs after a timeout, so heroObs exists by then
     const mini = $('mini-bal');
-    mini.textContent = t('Balance {0}', this.money(balance, 'auto'));
+    mini.innerHTML = t('Balance {0}', `<span class="mini-amt">${this.money(balance, 'auto')}</span>`);
     mini.classList.toggle('neg', balance < 0);
   },
 
