@@ -5,132 +5,67 @@
   </picture>
 </p>
 
-# Salary Tracker - Optimized Version
+# myBalance
 
-## 🎯 Key Improvements Implemented
+A personal income and spending tracker in euros (with a BGN equivalent), in one web page.
+Live at **https://rootdeyan.github.io/myBalance/**.
 
-### 1. **Advanced SEO**
-✅ Structured meta tags (OpenGraph, Twitter Card)
-✅ JSON-LD Schema markup for WebApplication
-✅ Optimized keywords and complete description
-✅ Canonical URL (update with your domain)
-✅ Robots.txt for crawler control
-✅ Sitemap.xml for indexing
-✅ Optimized SVG favicon
+## Where your data lives
 
-### 2. **Bot Protection**
-✅ Rate limiting (300ms between actions)
-✅ Strict input validation (length, type, range)
-✅ XSS Prevention (HTML escaping)
-✅ Data integrity checks
-✅ Robots.txt blocks aggressive bots
-✅ Session timeout monitoring
-✅ Max transaction limits per month
-✅ Input sanitization (max 100 character descriptions)
+- Everything is stored in your browser's `localStorage` on the device you use. There is no server, account or sync.
+- Clearing the browser's site data deletes it. **Download a backup regularly.**
+- The page loads nothing from other sites: the Roboto font is served from this repository (`fonts/`).
+- The data on the device is **not encrypted**. Anyone who can open your browser can see it.
 
-### 3. **Performance Optimizations**
-✅ Debounced rendering (100ms)
-✅ CSS will-change for smooth scrolling
-✅ Smooth and fast transitions
-✅ Native system fonts (no external fonts)
-✅ Minified inline CSS/JS
-✅ Service Worker offline support
-✅ Lazy rendering with setTimeout
-✅ Monospaced numbers (tabular-nums) for alignment
+## What it does
 
-### 4. **Refactored & Fluid Code**
-✅ Modular architecture (CONFIG, STATE, Security, UI, Theme, DataManager)
-✅ Utility functions (Formatter, Security, DataManager)
-✅ DRY principle respected
-✅ Improved event delegation
-✅ Explicit comments for each section
-✅ Robust error handling
-✅ LocalStorage with fallback
-✅ Accessibility (ARIA labels, semantic HTML)
+- Income, salary, spending and savings entries per month; each month carries its balance into the next.
+- "You can spend today": money per day until payday, after monthly payments still due.
+- Monthly payments posted automatically on their day (each one once per month).
+- Savings goals with progress and an estimated finish date.
+- Quick-add chips from your most used entries; day filter on the list.
+- English, Bulgarian and Italian; light and dark theme.
 
-### 5. **User Experience**
-✅ Visual feedback indicators (saved, error states)
-✅ Smooth animations (fadeIn, slideIn, slideInUp)
-✅ Mobile optimized (responsive design)
-✅ Keyboard support (Enter, Escape)
-✅ Theme persistence
-✅ Improved focus states
-✅ Prefers-reduced-motion support
-✅ Tooltips on buttons
+## Backups
 
-### 6. **Primary SEO Keywords**
-- salary tracker free
-- expense manager
-- personal finance tracker
-- budget app EUR BGN
-- income expense tracker
-- monthly salary tracker
-- financial management tool
+Settings → **Download backup**:
 
-## 📝 Getting Started
+| Format | Contains | Restorable |
+|---|---|---|
+| Full (.json) | entries, monthly payments, goals, theme, language | yes |
+| Password-protected (.json) | the same, encrypted (AES-256-GCM, key from PBKDF2-SHA-256, 600 000 iterations, browser Web Crypto) | yes, with the password. A forgotten password cannot be recovered |
+| Readable (.txt) | entries only | yes (old .txt backups too) |
+| Spreadsheet (.csv) | entries only, `;`-separated, comma decimals | no |
 
-### Step 1: Update the Canonical URL
-Edit in `index.html`:
-```html
-<link rel="canonical" href="https://yourdomain.com/salary-tracker/">
+**Upload backup** shows what the file holds (entries, duplicates, unreadable lines) and asks **Merge** (adds only what is missing) or **Replace**.
+Before every Merge, Replace, copy restore or data update, a **safety copy** of the current data is saved in the browser; the newest 3 are kept under Settings → **Safety copies**. If the safety copy cannot be saved, nothing is changed.
+
+## How amounts are calculated
+
+- Sums are done in whole cents, so `0.10 + 0.20` is exactly `0.30`.
+- Balance of a month = carried over + income − spent − saved. Money moved to savings is not counted as spending.
+- After any add, edit, delete, undo or restore, every month from the first is recalculated, including months the app was never opened in and across year changes.
+- If saving fails (for example storage is full), the change is undone and an error is shown.
+- If the app is open in two tabs, a change in one updates the other.
+
+## Files
+
+- `index.html`: the app (UI).
+- `core.js`: money logic, data checks, backup formats, encryption. No UI.
+- `tests/core.test.mjs`: tests for `core.js`, with made-up data only.
+- `fonts/`: Roboto (SIL Open Font License 1.1, see `fonts/OFL.txt`).
+- `brand/`: logo files.
+
+## Tests
+
+Needs Node.js 18 or newer, nothing to install:
+
+```bash
+node --test tests/*.test.mjs
 ```
 
-### Step 2: Deploy to Hosting
-- Upload `index.html`, `robots.txt`, `sitemap.xml`
-- The tracker is 100% client-side (no backend required)
+The tests cover `core.js` only. The UI is checked by hand in a browser.
 
-### Step 3: Register with Google Search Console
-- Submit sitemap.xml
-- Verify domain ownership
-- Monitor impressions and clicks
+## Not included
 
-### Step 4: Register with Bing Webmaster Tools
-- Add sitemap
-- Monitor performance
-
-## 🔒 Security Features
-- Strict input validation
-- XSS protection via HTML escaping
-- Rate limiting against spam
-- Data integrity checks
-- Session monitoring
-- Robots.txt blocks aggressive crawlers
-
-## 📊 SEO Metrics
-- Single page, fast loading (<1s)
-- Mobile-first responsive design
-- Structured JSON schema
-- Complete Open Graph
-- WCAG accessibility compliant
-
-## 💡 Pro Tips
-1. Create a blog page with articles on personal finance topics
-2. Build backlinks from financial forums and websites
-3. Promote via social media channels
-4. Monitor keyword rankings in Google Search Console
-5. Update sitemap monthly
-
-## 🚀 Features Highlighted
-
-- **No Sign-up Required**: Completely private, all data stored locally
-- **EUR/BGN Conversion**: Automatic currency conversion for international users
-- **Carry-over Balances**: Automatic monthly balance carry-over
-- **Dark/Light Theme**: Toggle between themes with persistent preference
-- **Offline Support**: Service Worker enables offline functionality
-- **Responsive Design**: Works perfectly on desktop, tablet, and mobile
-- **Fast Loading**: Optimized for quick page load times
-- **Secure**: All data stored locally in browser, no server uploads
-
-## 📱 Browser Support
-- Chrome/Chromium 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-- Mobile browsers (iOS Safari, Chrome Mobile)
-
-## ⚡ Performance Metrics
-- Page Load Time: <500ms
-- Time to Interactive: <1s
-- Lighthouse Score: 95+
-- Mobile Friendly: Yes
-- Accessibility Score: 90+
+No bank connection, no cloud sync, no PIN lock (a PIN would not protect the unencrypted data on the device).

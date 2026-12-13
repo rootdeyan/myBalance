@@ -2,17 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="description" content="Free personal salary tracker app. Manage monthly income, expenses, balances in EUR/BGN with secure client-side storage. No signup required.">
   <meta name="theme-color" id="theme-color" content="#080c14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>RTDN | myBalance €</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'><defs><linearGradient id='g' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='%235b3df5'/><stop offset='1' stop-color='%2300d68f'/></linearGradient></defs><rect width='56' height='56' rx='16' fill='%23131b2a'/><rect x='13' y='32' width='8' height='14' rx='3' fill='url(%23g)'/><rect x='24' y='22' width='8' height='24' rx='3' fill='url(%23g)'/><rect x='35' y='10' width='8' height='36' rx='3' fill='url(%23g)'/></svg>">
   <style>
+    /* Roboto served from this site (fonts/, SIL OFL 1.1): no request to Google when the app opens */
+    @font-face { font-family: 'Roboto'; font-style: normal; font-weight: 300 900; font-display: swap; src: url('fonts/roboto-cyrillic.woff2') format('woff2');
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Roboto'; font-style: normal; font-weight: 300 900; font-display: swap; src: url('fonts/roboto-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     /* ══════════ TOKENS ══════════ */
     :root {
       --bg:          #070a12;
@@ -1097,6 +1100,74 @@
   </div>
 </dialog>
 
+<!-- DOWNLOAD BACKUP -->
+<dialog class="sheet" id="export-sheet" aria-labelledby="export-title">
+  <div class="sheet-grab"><span class="grabber"></span></div>
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 id="export-title">Download backup</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="set-list" style="margin-top:0">
+      <button type="button" class="set-item" data-export="json">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg></span>
+        <span class="set-txt"><b>Full backup (.json)</b><small>Everything: entries, monthly payments, goals, settings</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button type="button" class="set-item" data-export="enc">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <span class="set-txt"><b>Password-protected (.json)</b><small>The same, encrypted with a password you choose</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button type="button" class="set-item" data-export="txt">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <span class="set-txt"><b>Readable (.txt)</b><small>Entries only, easy to read</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button type="button" class="set-item" data-export="csv">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+        <span class="set-txt"><b>Spreadsheet (.csv)</b><small>For Excel or Google Sheets</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <p class="rec-help" style="margin-top:14px">Backups are files on your device. Keep them somewhere private: the .json, .txt and .csv files are not encrypted.</p>
+  </div>
+</dialog>
+
+<!-- PASSWORD -->
+<dialog class="sheet" id="pw-sheet" aria-labelledby="pw-title">
+  <div class="sheet-grab"><span class="grabber"></span></div>
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 id="pw-title">Protect with a password</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="rec-help" id="pw-help"></p>
+    <form class="rec-form" id="pw-form" novalidate>
+      <div class="field"><label for="pw-1">Password</label><input id="pw-1" type="password" autocomplete="new-password" maxlength="200" enterkeyhint="next"></div>
+      <div class="field" id="pw-2-field"><label for="pw-2">Repeat password</label><input id="pw-2" type="password" autocomplete="new-password" maxlength="200" enterkeyhint="done"></div>
+      <div class="form-error" id="pw-error" role="alert"></div>
+      <div class="sheet-actions"><button type="submit" class="btn-primary">Continue</button></div>
+    </form>
+  </div>
+</dialog>
+
+<!-- SAFETY COPIES -->
+<dialog class="sheet" id="snap-sheet" aria-labelledby="snap-title">
+  <div class="sheet-grab"><span class="grabber"></span></div>
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 id="snap-title">Safety copies</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="rec-help">Saved on this device before every restore and data update. The newest 3 are kept.</p>
+    <div class="rec-list" id="snap-list"></div>
+  </div>
+</dialog>
+
 <!-- RESTORE CHOICE -->
 <dialog class="sheet" id="import-sheet" aria-labelledby="import-title" aria-describedby="import-body">
   <div class="sheet-grab"><span class="grabber"></span></div>
@@ -1154,12 +1225,17 @@
       </button>
       <button type="button" class="set-item" id="export-btn">
         <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
-        <span class="set-txt"><b>Download backup</b><small>Save all months as a .txt file</small></span>
+        <span class="set-txt"><b>Download backup</b><small>Full, password-protected, .txt or .csv</small></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <button type="button" class="set-item" id="import-btn">
         <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>
-        <span class="set-txt"><b>Upload backup</b><small>Restore or merge a .txt backup</small></span>
+        <span class="set-txt"><b>Upload backup</b><small>Restore or merge a .json or .txt backup</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button type="button" class="set-item" id="snap-btn">
+        <span class="set-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+        <span class="set-txt"><b>Safety copies</b><small>Saved before every restore</small></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <button type="button" class="set-item" id="guide-btn">
@@ -1172,7 +1248,7 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       Your data never leaves this device
     </div>
-    <input id="file-input" type="file" accept=".txt" hidden>
+    <input id="file-input" type="file" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </dialog>
 
@@ -1188,6 +1264,7 @@
   </div>
 </div>
 
+<script src="core.js"></script>
 <script>
 /* ════════════ CONFIG ════════════ */
 const CONFIG = {
@@ -1213,7 +1290,7 @@ const MONTH_NAMES = {
 /* Bulgarian and Italian text, keyed by the English. Missing keys show in English. Backup files stay in English */
 const I18N = {
   bg: {
-    'New transaction': 'Нова транзакция', 'Settings, theme and backup': 'Настройки, тема и архив', 'Settings': 'Настройки',
+    'New transaction': 'Нова транзакция', "Full, password-protected, .txt or .csv": "Пълен, с парола, .txt или .csv", "Restore or merge a .json or .txt backup": "Възстанови или обедини .json или .txt архив", "Safety copies": "Резервни копия", "Saved before every restore": "Пазят се преди всяко възстановяване", "Full backup (.json)": "Пълен архив (.json)", "Everything: entries, monthly payments, goals, settings": "Всичко: записи, месечни плащания, цели, настройки", "Password-protected (.json)": "С парола (.json)", "The same, encrypted with a password you choose": "Същото, шифровано с парола по твой избор", "Readable (.txt)": "За четене (.txt)", "Entries only, easy to read": "Само записите, лесни за четене", "Spreadsheet (.csv)": "Таблица (.csv)", "For Excel or Google Sheets": "За Excel или Google Sheets", "Backups are files on your device. Keep them somewhere private: the .json, .txt and .csv files are not encrypted.": "Архивите са файлове на устройството ти. Пази ги на лично място: .json, .txt и .csv файловете не са шифровани.", "Protect with a password": "Защити с парола", "Enter the backup password": "Въведи паролата на архива", "Password": "Парола", "Repeat password": "Повтори паролата", "Continue": "Продължи", "Nobody can open this file without the password, and it cannot be recovered if you forget it.": "Никой не може да отвори файла без паролата, а ако я забравиш, не може да се възстанови.", "Use at least 8 characters.": "Използвай поне 8 знака.", "Enter the password.": "Въведи паролата.", "The passwords do not match.": "Паролите не съвпадат.", "Wrong password, or the file was changed.": "Грешна парола или файлът е променен.", "Saved on this device before every restore and data update. The newest 3 are kept.": "Пазят се на това устройство преди всяко възстановяване и обновяване на данните. Остават последните 3.", "Before a data update": "Преди обновяване на данните", "Before Replace": "Преди „Замени“", "Before Merge": "Преди „Обедини“", "Before restoring a copy": "Преди възстановяване на копие", "Safety copy": "Резервно копие", "{0} entries": "{0} записа", "1 entry": "1 запис", "Restore": "Възстанови", "No safety copies yet.": "Още няма резервни копия.", "Your current entries, payments and goals will be replaced by this copy. A copy of the current state is saved first.": "Сегашните ти записи, плащания и цели ще бъдат заменени с това копие. Първо се запазва копие на сегашното състояние.", "{0} entries in {1}.": "{0} записа за {1}.", "1 entry in {1}.": "1 запис за {1}.", "✓ Copy restored": "✓ Копието е възстановено", "{0} are already here and are skipped by Merge.": "{0} вече са тук и „Обедини“ ги пропуска.", "{0} lines could not be read and are left out.": "{0} реда не могат да се прочетат и се пропускат.", "Merge adds what you do not have yet. Replace swaps your entries for the file. A safety copy is saved first either way.": "„Обедини“ добавя каквото още нямаш. „Замени“ сменя записите ти с тези от файла. И в двата случая първо се пази резервно копие.", "✕ No room for a safety copy. Nothing was changed.": "✕ Няма място за резервно копие. Нищо не е променено.", "Nothing was changed.": "Нищо не е променено.", "Download a backup soon: no room for a safety copy.": "Изтегли архив скоро: няма място за резервно копие.", "Updated from another tab": "Обновено от друг раздел", 'Settings, theme and backup': 'Настройки, тема и архив', 'Settings': 'Настройки',
     'Choose month': 'Избери месец', 'Month summary': 'Обобщение на месеца', 'Transactions': 'Транзакции',
     'Swipe entry left to delete': 'Плъзни наляво за изтриване', 'Search transactions': 'Търси транзакции',
     'Search description or amount': 'Търси описание или сума', 'Clear search': 'Изчисти търсенето',
@@ -1298,7 +1375,7 @@ const I18N = {
     'Language, theme, monthly payments, savings goals and a .txt backup of all your data.': 'Език, тема, месечни плащания, спестовни цели и .txt архив на всичките ти данни.'
   },
   it: {
-    'New transaction': 'Nuova transazione', 'Settings, theme and backup': 'Impostazioni, tema e backup', 'Settings': 'Impostazioni',
+    'New transaction': 'Nuova transazione', "Full, password-protected, .txt or .csv": "Completo, con password, .txt o .csv", "Restore or merge a .json or .txt backup": "Ripristina o unisci un backup .json o .txt", "Safety copies": "Copie di sicurezza", "Saved before every restore": "Salvate prima di ogni ripristino", "Full backup (.json)": "Backup completo (.json)", "Everything: entries, monthly payments, goals, settings": "Tutto: voci, pagamenti mensili, obiettivi, impostazioni", "Password-protected (.json)": "Con password (.json)", "The same, encrypted with a password you choose": "Lo stesso, cifrato con una password a tua scelta", "Readable (.txt)": "Leggibile (.txt)", "Entries only, easy to read": "Solo le voci, facile da leggere", "Spreadsheet (.csv)": "Foglio di calcolo (.csv)", "For Excel or Google Sheets": "Per Excel o Google Sheets", "Backups are files on your device. Keep them somewhere private: the .json, .txt and .csv files are not encrypted.": "I backup sono file sul tuo dispositivo. Conservali in un posto privato: i file .json, .txt e .csv non sono cifrati.", "Protect with a password": "Proteggi con una password", "Enter the backup password": "Inserisci la password del backup", "Password": "Password", "Repeat password": "Ripeti la password", "Continue": "Continua", "Nobody can open this file without the password, and it cannot be recovered if you forget it.": "Nessuno può aprire il file senza la password, e se la dimentichi non si può recuperare.", "Use at least 8 characters.": "Usa almeno 8 caratteri.", "Enter the password.": "Inserisci la password.", "The passwords do not match.": "Le password non coincidono.", "Wrong password, or the file was changed.": "Password errata, oppure il file è stato modificato.", "Saved on this device before every restore and data update. The newest 3 are kept.": "Salvate su questo dispositivo prima di ogni ripristino e aggiornamento dei dati. Restano le 3 più recenti.", "Before a data update": "Prima di un aggiornamento dei dati", "Before Replace": "Prima di \"Sostituisci\"", "Before Merge": "Prima di \"Unisci\"", "Before restoring a copy": "Prima di ripristinare una copia", "Safety copy": "Copia di sicurezza", "{0} entries": "{0} voci", "1 entry": "1 voce", "Restore": "Ripristina", "No safety copies yet.": "Ancora nessuna copia di sicurezza.", "Your current entries, payments and goals will be replaced by this copy. A copy of the current state is saved first.": "Le voci, i pagamenti e gli obiettivi attuali verranno sostituiti da questa copia. Prima viene salvata una copia dello stato attuale.", "{0} entries in {1}.": "{0} voci in {1}.", "1 entry in {1}.": "1 voce in {1}.", "✓ Copy restored": "✓ Copia ripristinata", "{0} are already here and are skipped by Merge.": "{0} sono già presenti e \"Unisci\" le salta.", "{0} lines could not be read and are left out.": "{0} righe non si possono leggere e vengono escluse.", "Merge adds what you do not have yet. Replace swaps your entries for the file. A safety copy is saved first either way.": "\"Unisci\" aggiunge ciò che non hai ancora. \"Sostituisci\" cambia le tue voci con quelle del file. In entrambi i casi prima viene salvata una copia di sicurezza.", "✕ No room for a safety copy. Nothing was changed.": "✕ Non c'è spazio per una copia di sicurezza. Non è stato cambiato nulla.", "Nothing was changed.": "Non è stato cambiato nulla.", "Download a backup soon: no room for a safety copy.": "Scarica presto un backup: non c'è spazio per una copia di sicurezza.", "Updated from another tab": "Aggiornato da un'altra scheda", 'Settings, theme and backup': 'Impostazioni, tema e backup', 'Settings': 'Impostazioni',
     'Choose month': 'Scegli il mese', 'Month summary': 'Riepilogo del mese', 'Transactions': 'Transazioni',
     'Swipe entry left to delete': 'Scorri a sinistra per eliminare', 'Search transactions': 'Cerca transazioni',
     'Search description or amount': 'Cerca descrizione o importo', 'Clear search': 'Cancella ricerca',
@@ -1479,81 +1556,60 @@ const Formatter = {
 /* ════════════ DATA MANAGER ════════════ */
 const DataManager = {
   save() {
-    try {
-      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(STATE.months));
-      return true;
-    } catch (e) {
-      this.showIndicator(t('✕ Save failed'));
-      return false;
-    }
+    if (Store.write(CONFIG.STORAGE_KEY, STATE.months)) return true;
+    this.showIndicator(t('✕ Save failed'));
+    return false;
   },
+  /* run a change, recompute every month, save; if anything fails, memory goes back to what is stored */
+  commit(change) {
+    const before = JSON.stringify(STATE.months);
+    try { if (change() === false) { STATE.months = JSON.parse(before); return false; } }
+    catch { STATE.months = JSON.parse(before); return false; }
+    Core.rebuild(STATE.months, Formatter.getMonthKey());
+    if (this.save()) return true;
+    STATE.months = JSON.parse(before);
+    return false;
+  },
+  find(k, id) { const m = STATE.months[k]; const i = m ? m.tx.findIndex(x => x.id === id) : -1; return i < 0 ? null : { m, i, t: m.tx[i] }; },
+  /* a new month gets its carry from the months before it, gaps included */
   getOrCreateMonth(key) {
-    if (!STATE.months[key]) {
-      let carry = 0;
-      const [y, m] = key.split('-').map(Number);
-      let py = y, pm = m - 1;
-      if (pm === 0) { pm = 12; py--; }
-      const pk = `${py}-${String(pm).padStart(2, '0')}`;
-      if (STATE.months[pk]) {
-        carry = STATE.months[pk].carry + this.net(STATE.months[pk]);
-      }
-      STATE.months[key] = { income: 0, expense: 0, saved: 0, carry, tx: [] };
-    }
+    if (!STATE.months[key]) { STATE.months[key] = { income: 0, expense: 0, saved: 0, carry: 0, tx: [] }; Core.rebuild(STATE.months, Formatter.getMonthKey()); }
     return STATE.months[key];
   },
-  _recalcTotals(m) {
-    m.income = 0; m.expense = 0; m.saved = 0;
-    m.tx.forEach(t => { if (t.type === 'income') m.income += t.amt; else if (t.type === 'saving') m.saved += t.amt; else m.expense += t.amt; });
-  },
+  _recalcTotals(m) { Core.totals(m); },
   /* salary is stored as income with a flag, so totals, backups of older versions and signs stay the same */
-  _tx(desc, amt, type, ts, goal) { return type === 'salary' ? { desc, amt: Number(amt), type: 'income', salary: true, ts } : goal && type === 'saving' ? { desc, amt: Number(amt), type, ts, goal } : { desc, amt: Number(amt), type, ts }; },
+  /* salary is stored as income with a flag; a checked entry or null */
+  _tx(desc, amt, type, ts, goal, id) {
+    const c = Core.checkTx({ id, desc, amt: Number(amt), type: type === 'salary' ? 'income' : type, salary: type === 'salary', ts, goal });
+    return typeof c === 'string' ? null : c;
+  },
   /* money moved to savings leaves the balance but is not spending */
-  net(m) { return m.income - m.expense - (m.saved || 0); },
+  net(m) { return Core.net(m); },
   addTransaction(desc, amt, type, ts = Date.now(), goal) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
-    desc = Security.sanitizeInput(desc);
-    const m = this.getOrCreateMonth(Formatter.getMonthKey(new Date(ts)));
-    m.tx.unshift(this._tx(desc, amt, type, ts, goal));
-    this._recalcTotals(m);
-    this.refreshAllCarries();   // an entry in an earlier month changes what later months carry over
-    return this.save();
+    const t = this._tx(desc, amt, type, ts, goal);
+    return !!t && this.commit(() => { this.getOrCreateMonth(Formatter.getMonthKey(new Date(ts))).tx.unshift(t); });
   },
-  updateTransaction(monthKey, idx, desc, amt, type, ts, goal) {
+  updateTransaction(monthKey, id, desc, amt, type, ts, goal) {
     if (!Security.validateInput(desc, amt, type) || !Security.checkRateLimit()) return false;
-    desc = Security.sanitizeInput(desc);
-    const m = STATE.months[monthKey];
-    if (!m || !m.tx[idx]) return false;
-    const t = this._tx(desc, amt, type, ts ?? m.tx[idx].ts, goal);
-    const newKey = Formatter.getMonthKey(new Date(t.ts));
-    if (newKey === monthKey) m.tx[idx] = t;
-    else { m.tx.splice(idx, 1); this.getOrCreateMonth(newKey).tx.unshift(t); this._recalcTotals(STATE.months[newKey]); }
-    this._recalcTotals(m);
-    this.refreshAllCarries();
-    return this.save();
+    const f = this.find(monthKey, id);
+    const t = f && this._tx(desc, amt, type, ts ?? f.t.ts, goal, id);
+    if (!t) return false;
+    return this.commit(() => {
+      const g = this.find(monthKey, id), newKey = Formatter.getMonthKey(new Date(t.ts));
+      if (newKey === monthKey) g.m.tx[g.i] = t;
+      else { g.m.tx.splice(g.i, 1); this.getOrCreateMonth(newKey).tx.unshift(t); }
+    });
   },
-  deleteTransaction(k, i) {
+  deleteTransaction(k, id) {
     if (!Security.checkRateLimit()) return false;
-    const m = STATE.months[k];
-    if (!m || !m.tx[i]) return false;
-    m.tx.splice(i, 1);
-    this._recalcTotals(m);
-    return this.save();
+    return !!this.find(k, id) && this.commit(() => { const g = this.find(k, id); g.m.tx.splice(g.i, 1); });
   },
-  refreshCarry(key) {
-    const m = STATE.months[key];
-    if (!m) return;
-    const [y, mo] = key.split('-').map(Number);
-    let py = y, pm = mo - 1;
-    if (pm === 0) { pm = 12; py--; }
-    const pk = `${py}-${String(pm).padStart(2, '0')}`;
-    if (STATE.months[pk]) {
-      const prev = STATE.months[pk];
-      m.carry = prev.carry + this.net(prev);
-    }
+  /* put a deleted entry back where it was (Undo) */
+  restoreTransaction(t) {
+    return this.commit(() => { const m = this.getOrCreateMonth(Formatter.getMonthKey(new Date(t.ts))); if (m.tx.some(x => x.id === t.id)) return false; m.tx.push(t); });
   },
-  refreshAllCarries() {
-    Object.keys(STATE.months).sort().forEach(key => this.refreshCarry(key));
-  },
+  refreshAllCarries() { Core.rebuild(STATE.months, Formatter.getMonthKey()); },
   /* action: optional { label, fn } button, e.g. Undo */
   showIndicator(msg, action) {
     const el = $('indicator');
@@ -1595,7 +1651,7 @@ const ICONS = {
 
 /* ════════════ UI ════════════ */
 const UI = {
-  _enter: true, _dir: 0, _flashTs: null, _prev: {}, _lastPct: 0, _navInit: false, _showBal: false,
+  _enter: true, _dir: 0, _flashId: null, _prev: {}, _lastPct: 0, _navInit: false, _showBal: false,
   _lastType: 'expense',
 
   render() {
@@ -1605,8 +1661,6 @@ const UI = {
   _doRender() {
     const realCk = Formatter.getMonthKey();
     DataManager.getOrCreateMonth(realCk);
-    DataManager.refreshCarry(realCk);
-    if (STATE.selectedMonth && STATE.selectedMonth !== realCk) DataManager.refreshCarry(STATE.selectedMonth);
     // Cascade on first load, slide on month switch, nothing on a plain save
     const anim = this._dir ? (this._dir > 0 ? 'slide-next' : 'slide-prev') : (this._enter ? 'enter' : '');
     this._enter = false; this._dir = 0;
@@ -1914,7 +1968,7 @@ const UI = {
           <div class="tx-group">`;
         g.items.forEach(i => {
           const t = data.tx[i], desc = this.esc(t.desc), sign = t.type === 'income' ? '+' : '−';
-          html += `<div class="tx-item"><div class="tx-del-bg" aria-hidden="true">${ICONS.trash}${window.t('Delete')}</div><button type="button" class="tx-row ${t.type}${t.ts === this._flashTs ? ' tx-new' : ''}" data-k="${k}" data-i="${i}" aria-label="${window.t('{0}, {1} euro. Open to edit or delete', desc, sign + Formatter.num(t.amt))}">
+          html += `<div class="tx-item"><div class="tx-del-bg" aria-hidden="true">${ICONS.trash}${window.t('Delete')}</div><button type="button" class="tx-row ${t.type}${t.id === this._flashId ? ' tx-new' : ''}" data-k="${k}" data-id="${this.esc(t.id)}" aria-label="${window.t('{0}, {1} euro. Open to edit or delete', desc, sign + Formatter.num(t.amt))}">
             <span class="tx-ico">${this.txIcon(t.type, t.salary)}</span>
             <span class="tx-main"><span class="tx-desc">${desc}</span><span class="tx-meta">${Formatter.time(t.ts)}${t.salary ? ' · ' + window.t('Salary') : ''}${t.goal && Goals.get(t.goal) ? ' · ' + this.esc(Goals.get(t.goal).name) : ''}</span></span>
             <span class="tx-amount"><span class="tx-eur">${sign}${Formatter.num(t.amt)} €</span><span class="tx-bgn">≈ ${Formatter.bgn(t.amt)} BGN</span></span>
@@ -1924,7 +1978,7 @@ const UI = {
       });
     }
     c.innerHTML = html;
-    this._flashTs = null;
+    this._flashId = null;
     const act = c.querySelector('.dchip.active');
     if (act && day) { const row = act.parentElement; row.scrollLeft = act.offsetLeft - (row.clientWidth - act.offsetWidth) / 2; }
   },
@@ -1973,23 +2027,23 @@ const UI = {
     if (keepTs == null && k === this.dayKey(Date.now())) return Date.now();
     return new Date(y, m - 1, d, t.getHours(), t.getMinutes(), t.getSeconds()).getTime();
   },
-  startEdit(monthKey, idx) {
-    const t = STATE.months[monthKey]?.tx[idx];
+  startEdit(monthKey, id) {
+    const t = DataManager.find(monthKey, id)?.t;
     if (!t) return;
     $('desc').value = t.desc;
     $('amount').value = t.amt.toFixed(2).replace('.', ',');
     this.updateTypeSelect(t.salary ? 'salary' : t.type);
     this._goal = t.goal || '';
-    STATE.editing = { monthKey, idx };
+    STATE.editing = { monthKey, id };
     this.syncForm();
     Sheet.open($('tx-sheet'));
     DateWheel.build(this.dayKey(t.ts));
   },
   /* tap on an entry: show it with Edit / Delete */
-  openActions(k, i) {
-    const t = STATE.months[k]?.tx[i];
+  openActions(k, id) {
+    const t = DataManager.find(k, id)?.t;
     if (!t) return;
-    this._act = { k, i };
+    this._act = { k, id };
     const sign = t.type === 'income' ? '+' : '−';
     $('act-card').className = `act-card ${t.type}`;
     $('act-ico').innerHTML = this.txIcon(t.type, t.salary);
@@ -1999,12 +2053,12 @@ const UI = {
     Sheet.open($('act-sheet'));
   },
   /* ask first; on "no" the swiped row springs back */
-  async confirmDelete(k, i) {
-    const t = STATE.months[k]?.tx[i];
+  async confirmDelete(k, id) {
+    const t = DataManager.find(k, id)?.t;
     if (!t) return;
     const ok = await Confirm.ask(window.t('"{0}" ({1}) will be removed. You can undo right after.', t.desc, `${t.type === 'income' ? '+' : '−'}${Formatter.num(t.amt)} €`));
-    if (ok) return this.removeTx(k, i);
-    const item = this.itemEl(k, i);
+    if (ok) return this.removeTx(k, id);
+    const item = this.itemEl(k, id);
     if (item) { item.classList.remove('armed'); item.querySelector('.tx-row').style.transform = ''; this.unswipe(item); }
   },
   /* hide the red layer again once the row has sprung back */
@@ -2012,8 +2066,8 @@ const UI = {
     clearTimeout(item._t);
     item._t = setTimeout(() => item.classList.remove('swiping'), 450);
   },
-  itemEl(k, i) {
-    return document.querySelector(`.tx-row[data-k="${CSS.escape(k)}"][data-i="${i}"]`)?.closest('.tx-item');
+  itemEl(k, id) {
+    return document.querySelector(`.tx-row[data-k="${CSS.escape(k)}"][data-id="${CSS.escape(id)}"]`)?.closest('.tx-item');
   },
   syncForm() {
     const editing = !!STATE.editing;
@@ -2085,14 +2139,14 @@ const UI = {
     if (!desc) return this.fail('desc-field', t('Add a short description'));
     const goal = type === 'saving' && Goals.get(this._goal) ? this._goal : '';
     const isNew = !STATE.editing;
-    const oldTs = isNew ? null : STATE.months[STATE.editing.monthKey]?.tx[STATE.editing.idx]?.ts;
+    const oldTs = isNew ? null : DataManager.find(STATE.editing.monthKey, STATE.editing.id)?.t.ts;
     const ts = this.dateToTs(this._date || this.dayKey(Date.now()), oldTs);
     const ok = isNew
       ? DataManager.addTransaction(desc, amt, type, ts, goal)
-      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.idx, desc, amt, type, ts, goal);
+      : DataManager.updateTransaction(STATE.editing.monthKey, STATE.editing.id, desc, amt, type, ts, goal);
     if (!ok) { $('form-error').textContent = t('Could not save. Try again.'); return; }
 
-    this._flashTs = ts;
+    this._flashId = isNew ? STATE.months[Formatter.getMonthKey(new Date(ts))]?.tx[0]?.id : STATE.editing.id;
     this._lastType = type;
     // show the month the entry landed in
     const k = Formatter.getMonthKey(new Date(ts)), target = k === Formatter.getMonthKey() ? null : k;
@@ -2105,19 +2159,17 @@ const UI = {
     DataManager.showIndicator(isNew ? t('Added {0}', `${type === 'income' || type === 'salary' ? '+' : '−'}${Formatter.num(amt)} €`) : t('Changes saved'));
   },
 
-  removeTx(k, i) {
-    const m = STATE.months[k], t = m?.tx[i];
-    if (!t) return;
-    const row = this.itemEl(k, i);
+  removeTx(k, id) {
+    const entry = DataManager.find(k, id)?.t;   // not "t": that name is the translator
+    if (!entry) return;
+    const row = this.itemEl(k, id);
     const go = () => {
-      if (!DataManager.deleteTransaction(k, i)) return;
+      if (!DataManager.deleteTransaction(k, id)) { this.render(); return; }
       buzz([10, 40, 10]);
       this.render();
       DataManager.showIndicator(t('Transaction deleted'), { label: t('Undo'), fn: () => {
-        m.tx.splice(Math.min(i, m.tx.length), 0, t);
-        DataManager._recalcTotals(m);
-        DataManager.save();
-        this._flashTs = t.ts;
+        if (!DataManager.restoreTransaction(entry)) return;
+        this._flashId = entry.id;
         this.render();
       }});
     };
@@ -2223,123 +2275,150 @@ const Theme = {
   }
 };
 
-/* ════════════ FILE MANAGER (unchanged format) ════════════ */
+/* ════════════ STORAGE ════════════ */
+const Store = {
+  SNAP_KEY: 'salary-tracker-snapshots-v1',
+  read(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } },
+  write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+  state(months = STATE.months) {
+    return { months, recurring: Recurring.list, goals: Goals.list,
+      settings: { theme: localStorage.getItem(CONFIG.THEME_KEY) || undefined, lang: LANG } };
+  },
+  snapshots() { const v = this.read(this.SNAP_KEY, []); return Array.isArray(v) ? v.filter(x => x && x.backup) : []; },
+  /* a copy of everything on this device before a risky change; the newest 3 are kept. false: no room, so do not go on */
+  snapshot(reason, months) {
+    const list = [{ ts: Date.now(), reason, backup: Core.toJson(this.state(months)) }, ...this.snapshots()];
+    for (let n = Math.min(3, list.length); n >= 1; n--) if (this.write(this.SNAP_KEY, list.slice(0, n))) return true;
+    return false;
+  }
+};
+
+/* ════════════ BACKUPS ════════════ */
 const FileManager = {
-  exportToTxt() {
+  download(name, text, type) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = name;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
+  async export(kind) {
     try {
       DataManager.refreshAllCarries();
-      let txt = 'SALARY TRACKER BACKUP - ' + new Date().toLocaleString() + '\n';
-      txt += '='.repeat(50) + '\n\n';
-
-      Object.keys(STATE.months).sort().forEach(mk => {
-        const m   = STATE.months[mk];
-        const fin = m.carry + DataManager.net(m);
-        txt += `MONTH: ${mk}\n`;
-        txt += '-'.repeat(40) + '\n';
-        txt += `Carry from previous: ${m.carry.toFixed(2)} €\n`;
-        txt += `Total Income: ${m.income.toFixed(2)} €\n`;
-        txt += `Total Expense: ${m.expense.toFixed(2)} €\n`;
-        txt += `Total Saved: ${(m.saved || 0).toFixed(2)} €\n`;
-        txt += `Final Balance: ${fin.toFixed(2)} € (≈ ${Formatter.convertToBGN(fin)} BGN)\n\n`;
-        txt += 'TRANSACTIONS:\n';
-        if (m.tx.length === 0) {
-          txt += '  (No transactions)\n';
-        } else {
-          m.tx.forEach(t => {
-            const bgn  = Formatter.convertToBGN(t.amt);
-            const sign = t.type === 'income' ? '+' : '-';
-            txt += `  [${Formatter.formatDate(t.ts)}|${t.ts}] ${sign}${t.amt.toFixed(2)} € (≈ ${bgn} BGN) - ${t.salary ? 'SALARY' : t.type.toUpperCase()} - ${t.desc}${t.goal ? ` {goal:${t.goal}}` : ''}\n`;
-          });
+      const name = `myBalance - ${Formatter.filenameDateStamp()}`;
+      if (kind === 'txt') this.download(name + '.txt', Core.toTxt(STATE.months), 'text/plain;charset=utf-8');
+      else if (kind === 'csv') this.download(name + '.csv', Core.toCsv(STATE.months, Goals.list), 'text/csv;charset=utf-8');
+      else {
+        let out = JSON.stringify(Core.toJson(Store.state()), null, 1);
+        if (kind === 'enc') {
+          const pw = await Password.ask(true);
+          if (pw == null) return;
+          out = JSON.stringify(await Core.encrypt(out, pw));
         }
-        txt += '\n' + '='.repeat(50) + '\n\n';
-      });
-
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `myBalance - ${Formatter.filenameDateStamp()}.txt`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-      DataManager.showIndicator(t('✓ Backup downloaded'));
-    } catch (e) {
-      DataManager.showIndicator(t('✕ Export failed'));
-    }
-  },
-
-  importFromTxt(file) {
-    try {
-      const reader = new FileReader();
-      reader.onload = async e => {
-        const imported = this.parseTxt(e.target.result);
-        if (!imported || Object.keys(imported).length === 0) {
-          DataManager.showIndicator(t('✕ Invalid file format'));
-          return;
-        }
-        const choice = await ImportChoice.ask(Object.keys(imported).length);
-        if (!choice) return;
-        if (choice === 'replace') {
-          STATE.months = imported;
-        } else {
-          Object.keys(imported).forEach(mk => {
-            const imp = imported[mk];
-            const ex  = STATE.months[mk];
-            if (!ex) {
-              STATE.months[mk] = imp;
-            } else {
-              imp.tx.forEach(it => {
-                const dup = ex.tx.some(et => et.ts === it.ts && et.amt === it.amt && et.type === it.type && et.desc === it.desc);
-                if (!dup) ex.tx.unshift(it);
-              });
-            }
-          });
-        }
-        Object.values(STATE.months).forEach(m => DataManager._recalcTotals(m));
-        DataManager.refreshAllCarries();
-        DataManager.save();
-        STATE.selectedMonth = null;
-        UI.clearFilters(UI.defaultDay(Formatter.getMonthKey()));
-        UI._enter = true;
-        UI.render();
-        DataManager.showIndicator(t('✓ Imported successfully'));
-      };
-      reader.readAsText(file);
-    } catch {
-      DataManager.showIndicator(t('✕ Import failed'));
-    }
-  },
-
-  parseTxt(content) {
-    try {
-      const lines = content.split('\n');
-      const data  = {};
-      let cur = null, txs = [], md = { income: 0, expense: 0, carry: 0 };
-
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (line.startsWith('MONTH:')) {
-          if (cur) data[cur] = { ...md, tx: txs };
-          cur = line.replace('MONTH:', '').trim();
-          txs = []; md = { income: 0, expense: 0, carry: 0 };
-        } else if (line.startsWith('Carry from previous:')) {
-          const m = line.match(/([-]?\d+\.?\d*)/); if (m) md.carry = parseFloat(m[1]);
-        } else if (line.startsWith('Total Income:')) {
-          const m = line.match(/([-]?\d+\.?\d*)/); if (m) md.income = parseFloat(m[1]);
-        } else if (line.startsWith('Total Expense:')) {
-          const m = line.match(/([-]?\d+\.?\d*)/); if (m) md.expense = parseFloat(m[1]);
-        } else if (line.startsWith('[') && cur) {
-          const m = line.match(/\[(.*?)\|(\d+)\]\s*([\+\-])(\d+\.?\d*)\s*€.*?-\s*(INCOME|EXPENSE|SAVING|SALARY)\s*-\s*(.*)/i);
-          if (m) {
-            const ts = parseInt(m[2]);
-            const g = m[6].match(/^(.*?)\s*\{goal:([\w-]+)\}$/);
-            if (!isNaN(ts)) txs.push(DataManager._tx((g ? g[1] : m[6]).trim(), parseFloat(m[4]), m[5].toLowerCase(), ts, g && g[2]));
-          }
-        }
+        this.download(name + (kind === 'enc' ? ' - encrypted' : '') + '.json', out, 'application/json');
       }
-      if (cur) data[cur] = { ...md, tx: txs };
-      return data;
-    } catch { return null; }
+      DataManager.showIndicator(t('✓ Backup downloaded'));
+    } catch { DataManager.showIndicator(t('✕ Export failed')); }
+  },
+  /* .txt (any version) or .json (plain or encrypted) → { months, recurring?, goals?, settings?, errors } */
+  async read(file) {
+    const text = await file.text();
+    if (!text.trim().startsWith('{')) { const r = Core.parseTxt(text); return { months: r.months, errors: r.errors }; }
+    let obj = JSON.parse(text);
+    if (Core.isEncrypted(obj)) {
+      const enc = obj;
+      if (await Password.ask(false, async pw => { obj = JSON.parse(await Core.decrypt(enc, pw)); }) == null) return null;
+    }
+    return Core.parseJson(obj);
+  },
+  async importFile(file) {
+    let data;
+    try { data = await this.read(file); } catch { return DataManager.showIndicator(t('✕ Invalid file format')); }
+    if (!data) return;
+    const count = Core.countTx(data.months);
+    if (!count && !data.recurring?.length && !data.goals?.length) return DataManager.showIndicator(t('✕ Invalid file format'));
+    const choice = await ImportChoice.ask({ count, months: Object.keys(data.months).length, dups: Core.merge(STATE.months, data.months).dups, errors: data.errors.length });
+    if (choice) this.apply(data, choice, choice);
+  },
+  /* merge or replace, after a safety copy; if any write fails everything is put back */
+  apply(data, choice, reason) {
+    if (!Store.snapshot(reason)) return DataManager.showIndicator(t('✕ No room for a safety copy. Nothing was changed.'));
+    const prev = { months: STATE.months, rec: Recurring.list, goals: Goals.list };
+    const byId = (cur, inc) => [...cur, ...inc.filter(x => !cur.some(c => c.id === x.id))];
+    const months = choice === 'replace' ? JSON.parse(JSON.stringify(data.months)) : Core.merge(STATE.months, data.months).months;
+    Core.rebuild(months, Formatter.getMonthKey());
+    // a .txt holds only entries: payments and goals stay as they are
+    const rec = data.recurring ? (choice === 'replace' ? data.recurring : byId(Recurring.list, data.recurring)) : Recurring.list;
+    const goals = data.goals ? (choice === 'replace' ? data.goals : byId(Goals.list, data.goals)) : Goals.list;
+    const ok = Store.write(CONFIG.STORAGE_KEY, months) && Store.write(Recurring.KEY, rec) && Store.write(Goals.KEY, goals);
+    if (!ok) {
+      Store.write(CONFIG.STORAGE_KEY, prev.months); Store.write(Recurring.KEY, prev.rec); Store.write(Goals.KEY, prev.goals);
+      return DataManager.showIndicator(t('✕ Import failed') + ' · ' + t('Nothing was changed.'));
+    }
+    STATE.months = months; Recurring.list = rec; Goals.list = goals;
+    const s = choice === 'replace' && data.settings || {};
+    if (s.theme) Theme.set(s.theme, $('settings-btn'));
+    if (s.lang && s.lang !== LANG) { localStorage.setItem('salary-tracker-lang', s.lang); location.reload(); return; }
+    Recurring.apply();
+    STATE.selectedMonth = null;
+    UI.clearFilters(UI.defaultDay(Formatter.getMonthKey()));
+    UI._enter = true;
+    UI.render();
+    DataManager.showIndicator(reason === 'restore' ? t('✓ Copy restored') : t('✓ Imported successfully'));
+  }
+};
+
+/* Password.ask(confirm, check) → password or null. confirm: ask twice (new backup); check: async, throws on a wrong password (the sheet stays open) */
+const Password = {
+  d: $('pw-sheet'),
+  ask(confirm, check) {
+    $('pw-title').textContent = confirm ? t('Protect with a password') : t('Enter the backup password');
+    $('pw-help').textContent = confirm ? t('Nobody can open this file without the password, and it cannot be recovered if you forget it.') : '';
+    $('pw-2-field').hidden = !confirm;
+    $('pw-1').value = ''; $('pw-2').value = '';
+    $('pw-error').textContent = '';
+    return new Promise(res => {
+      let out = null;
+      $('pw-form').onsubmit = async e => {
+        e.preventDefault();
+        const a = $('pw-1').value, b = $('pw-2').value;
+        if (confirm && a.length < 8) { $('pw-error').textContent = t('Use at least 8 characters.'); return; }
+        if (!a) { $('pw-error').textContent = t('Enter the password.'); return; }
+        if (confirm && a !== b) { $('pw-error').textContent = t('The passwords do not match.'); return; }
+        if (check) {
+          const btn = $('pw-form').querySelector('[type=submit]');
+          btn.disabled = true;
+          try { await check(a); } catch { $('pw-error').textContent = t('Wrong password, or the file was changed.'); btn.disabled = false; return; }
+          btn.disabled = false;
+        }
+        out = a; Sheet.close(this.d);
+      };
+      this.d.addEventListener('sheetclose', () => { $('pw-1').value = ''; $('pw-2').value = ''; res(out); }, { once: true });
+      Sheet.open(this.d);
+      setTimeout(() => $('pw-1').focus(), 50);
+    });
+  }
+};
+
+/* safety copies kept on this device before restores and data updates */
+const Snapshots = {
+  REASONS: { update: 'Before a data update', replace: 'Before Replace', merge: 'Before Merge', restore: 'Before restoring a copy' },
+  render() {
+    const list = Store.snapshots();
+    $('snap-list').innerHTML = list.length ? list.map((x, i) => `
+      <div class="rec-item">
+        <div class="rec-main"><div class="rec-name">${UI.esc(new Date(x.ts).toLocaleString(LOC, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</div>
+          <div class="rec-when">${UI.esc(t(this.REASONS[x.reason] || 'Safety copy'))} · ${(n => n === 1 ? t('1 entry') : t('{0} entries', n))(Core.countTx(x.backup?.data?.months || {}))}</div></div>
+        <button type="button" class="link-btn" data-i="${i}">${t('Restore')}</button>
+      </div>`).join('') : `<p class="rec-help">${t('No safety copies yet.')}</p>`;
+  },
+  async restore(i) {
+    const x = Store.snapshots()[i];
+    if (!x || !await Confirm.ask(t('Your current entries, payments and goals will be replaced by this copy. A copy of the current state is saved first.'), t('Restore'))) return;
+    let data;
+    try { data = Core.parseJson(x.backup); } catch { return DataManager.showIndicator(t('✕ Invalid file format')); }
+    Sheet.close($('snap-sheet'));
+    FileManager.apply({ ...data, settings: {} }, 'replace', 'restore');
   }
 };
 
@@ -2353,7 +2432,7 @@ txSheet.addEventListener('close', () => UI.clearForm());
 const Recurring = {
   KEY: 'salary-tracker-recurring-v1',
   list: (() => { try { const v = JSON.parse(localStorage.getItem('salary-tracker-recurring-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
-  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator(t('✕ Save failed')); } },
+  save() { if (Store.write(this.KEY, this.list)) return true; DataManager.showIndicator(t('✕ Save failed')); return false; },
   shift(k, n) { const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return Formatter.getMonthKey(d); },
   // the day clamps to the month's last day (31 → 30 Nov, 28 Feb)
   dueTs(k, day) { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, Math.min(day, new Date(y, m, 0).getDate()), 9, 0).getTime(); },
@@ -2361,15 +2440,15 @@ const Recurring = {
   apply() {
     const now = Date.now();
     let n = 0;
+    const changed = this.list.some(r => this.dueTs(this.shift(r.posted, 1), r.day) <= now);
     this.list.forEach(r => {
       for (let k = this.shift(r.posted, 1); this.dueTs(k, r.day) <= now; k = this.shift(k, 1)) {
-        const m = DataManager.getOrCreateMonth(k);
-        m.tx.unshift({ desc: r.desc, amt: r.amt, type: 'expense', ts: this.dueTs(k, r.day) });
-        DataManager._recalcTotals(m);
-        r.posted = k; n++;
+        const m = DataManager.getOrCreateMonth(k), occ = `${r.id}:${k}`;
+        if (!m.tx.some(x => x.occ === occ)) { m.tx.unshift({ id: Core.newId(), desc: r.desc, amt: r.amt, type: 'expense', ts: this.dueTs(k, r.day), occ }); n++; }
+        r.posted = k;
       }
     });
-    if (n) { DataManager.refreshAllCarries(); DataManager.save(); this.save(); }
+    if (n || changed) { DataManager.refreshAllCarries(); DataManager.save(); this.save(); }
     return n;
   },
   add(desc, amt, day) {
@@ -2451,7 +2530,7 @@ $('rec-list').addEventListener('click', async e => {
 const Goals = {
   KEY: 'salary-tracker-goals-v1',
   list: (() => { try { const v = JSON.parse(localStorage.getItem('salary-tracker-goals-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
-  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.list)); } catch { DataManager.showIndicator(t('✕ Save failed')); } },
+  save() { if (Store.write(this.KEY, this.list)) return true; DataManager.showIndicator(t('✕ Save failed')); return false; },
   get(id) { return id ? this.list.find(g => g.id === id) : null; },
   saved(id) { return Object.values(STATE.months).reduce((s, m) => s + m.tx.reduce((a, x) => a + (x.goal === id && x.type === 'saving' ? x.amt : 0), 0), 0); },
   /* finish date at the pace of the last 3 months with savings to this goal */
@@ -2600,14 +2679,17 @@ $('amount').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 const actSheet = $('act-sheet');
 Sheet.init(actSheet);
 Sheet.init($('confirm-sheet'));
-$('act-edit').addEventListener('click', () => { const a = UI._act; Sheet.close(actSheet); UI.startEdit(a.k, a.i); });
-$('act-del').addEventListener('click', () => { const a = UI._act; Sheet.close(actSheet); UI.confirmDelete(a.k, a.i); });
+$('act-edit').addEventListener('click', () => { const a = UI._act; Sheet.close(actSheet); UI.startEdit(a.k, a.id); });
+$('act-del').addEventListener('click', () => { const a = UI._act; Sheet.close(actSheet); UI.confirmDelete(a.k, a.id); });
 
 /* ImportChoice.ask(months) → 'merge' | 'replace' | null (Cancel, backdrop, Esc, drag-down) */
 const ImportChoice = {
   d: $('import-sheet'),
-  ask(n) {
-    $('import-body').textContent = t("The file holds {0}. Merge adds the entries you don't have yet. Replace deletes everything here first.", n === 1 ? t('1 month') : t('{0} months', n));
+  ask({ count, months, dups, errors }) {
+    $('import-body').textContent = [t(count === 1 ? '1 entry in {1}.' : '{0} entries in {1}.', count, months === 1 ? t('1 month') : t('{0} months', months)),
+      dups ? t('{0} are already here and are skipped by Merge.', dups) : '',
+      errors ? t('{0} lines could not be read and are left out.', errors) : '',
+      t('Merge adds what you do not have yet. Replace swaps your entries for the file. A safety copy is saved first either way.')].filter(Boolean).join(' ');
     return new Promise(res => {
       let pick = null;
       $('import-merge').onclick = () => { pick = 'merge'; Sheet.close(this.d); };
@@ -2622,8 +2704,9 @@ Sheet.init(ImportChoice.d);
 /* Confirm.ask(text) → Promise<boolean>; Cancel, backdrop, Esc or drag-down all mean "no" */
 const Confirm = {
   d: $('confirm-sheet'),
-  ask(body) {
+  ask(body, okLabel) {
     $('confirm-body').textContent = body;
+    $('confirm-ok').textContent = okLabel || t('Delete');
     return new Promise(res => {
       let yes = false;
       $('confirm-ok').onclick = () => { yes = true; buzz(10); Sheet.close(this.d); };
@@ -2684,7 +2767,7 @@ $('summary').addEventListener('click', e => {
 $('list').addEventListener('click', e => {
   if (UI._swiped) return;   // a swipe just ended on this row
   const row = e.target.closest('.tx-row');
-  if (row) return UI.openActions(row.dataset.k, +row.dataset.i);
+  if (row) return UI.openActions(row.dataset.k, row.dataset.id);
   const chip = e.target.closest('.dchip');
   if (chip) { STATE.day = chip.dataset.day; buzz(5); return UI.refreshList(); }
   if (e.target.closest('[data-action="clear"]')) { UI.clearFilters(); return UI.refreshList(); }
@@ -2708,10 +2791,14 @@ $('search').addEventListener('keydown', e => {
 });
 $('search-clear').addEventListener('click', () => { STATE.query = ''; $('search').value = ''; $('search-clear').hidden = true; UI.refreshList(); $('search').focus(); });
 
-$('export-btn').addEventListener('click', () => { Sheet.close(setSheet); FileManager.exportToTxt(); });
+['export-sheet', 'pw-sheet', 'snap-sheet'].forEach(id => Sheet.init($(id)));
+$('export-btn').addEventListener('click', () => { Sheet.close(setSheet); Sheet.open($('export-sheet')); });
+$('export-sheet').addEventListener('click', e => { const b = e.target.closest('[data-export]'); if (b) { Sheet.close($('export-sheet')); FileManager.export(b.dataset.export); } });
+$('snap-btn').addEventListener('click', () => { Sheet.close(setSheet); Snapshots.render(); Sheet.open($('snap-sheet')); });
+$('snap-list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) Snapshots.restore(+b.dataset.i); });
 $('import-btn').addEventListener('click', () => $('file-input').click());
 $('file-input').addEventListener('change', e => {
-  if (e.target.files[0]) { Sheet.close(setSheet); FileManager.importFromTxt(e.target.files[0]); }
+  if (e.target.files[0]) { Sheet.close(setSheet); FileManager.importFile(e.target.files[0]); }
   e.target.value = '';
 });
 $('guide-btn').addEventListener('click', () => { Sheet.close(setSheet); setTimeout(() => Guide.start(), 320); });
@@ -2769,7 +2856,7 @@ $('guide-btn').addEventListener('click', () => { Sheet.close(setSheet); setTimeo
     if (!locked) return;
     UI._swiped = true; setTimeout(() => { UI._swiped = false; }, 60);
     row.classList.remove('dragging');
-    if (dx < -90) { row.style.transform = 'translateX(-112px)'; UI.confirmDelete(row.dataset.k, +row.dataset.i); }
+    if (dx < -90) { row.style.transform = 'translateX(-112px)'; UI.confirmDelete(row.dataset.k, row.dataset.id); }
     else reset(row);
   });
   list.addEventListener('pointercancel', () => { if (s) reset(s.row); s = null; });
@@ -2787,8 +2874,6 @@ const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* No page zoom on phones: viewport meta covers Android, iOS Safari ignores it so block its pinch gesture */
-['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 
 /* Keep sheets above the on-screen keyboard (iOS overlays it instead of resizing the page) */
 if (window.visualViewport) {
@@ -2900,6 +2985,25 @@ const Guide = {
 /* ════════════ BOOT ════════════ */
 Theme.init();
 UI.clearForm();
+(function migrate() {
+  const raw = Store.read(CONFIG.STORAGE_KEY, {});
+  const { months, changed, dropped } = Core.migrate(raw);
+  if (changed && Object.keys(raw).length && !Store.snapshot('update', raw)) DataManager.showIndicator(t('Download a backup soon: no room for a safety copy.'));
+  STATE.months = months;
+  DataManager.refreshAllCarries();
+  if (changed) DataManager.save();
+  if (dropped.length) console.warn('myBalance: left out while updating data', dropped);   // they stay in the safety copy
+})();
+/* another tab saved: take its data instead of overwriting it later */
+addEventListener('storage', e => {
+  if (![CONFIG.STORAGE_KEY, Recurring.KEY, Goals.KEY].includes(e.key)) return;
+  STATE.months = Core.migrate(Store.read(CONFIG.STORAGE_KEY, {})).months;
+  DataManager.refreshAllCarries();
+  Recurring.list = Store.read(Recurring.KEY, []);
+  Goals.list = Store.read(Goals.KEY, []);
+  UI.render();
+  DataManager.showIndicator(t('Updated from another tab'));
+});
 STATE.day = UI.defaultDay(Formatter.getMonthKey());
 Recurring.apply();
 UI.render();

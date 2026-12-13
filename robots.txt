@@ -10,4 +10,4 @@ User-agent: SemrushBot
 User-agent: DotBot
 Disallow: /
 
-Sitemap: https://rootdeyan.github.io/MySalaryTracker/
+Sitemap: https://rootdeyan.github.io/myBalance/sitemap.xml
