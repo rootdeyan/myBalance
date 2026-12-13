@@ -149,3 +149,20 @@ test('encrypted backup: round trip, wrong password and changed file fail', async
   const bad = { ...enc, data: enc.data.slice(0, -4) + 'AAAA' };
   await assert.rejects(Core.decrypt(bad, 'correct horse'));
 });
+
+test('v1: EUR and BGN converted, USD and broken entries left out, repeat import is all duplicates', () => {
+  const list = [
+    { desc: 'Pay', amount: 1000, type: 'income', currency: 'EUR', symbol: '€', date: '2025-03-05T10:00:00.000Z' },
+    { desc: 'Market', amount: 19.56, type: 'expense', currency: 'BGN', symbol: 'лв', date: '2025-03-06T10:00:00.000Z' },
+    { desc: 'App', amount: 5, type: 'expense', currency: 'USD', symbol: '$', date: '2025-03-07T10:00:00.000Z' },
+    { desc: '', amount: 'x', type: 'expense', currency: 'EUR', date: 'nope' },
+  ];
+  const { months, errors } = Core.fromV1(list);
+  assert.equal(Core.countTx(months), 2);
+  assert.equal(errors.length, 2);
+  const m = months['2025-03'];
+  assert.equal(m.income, 1000);
+  assert.equal(m.expense, 10);   // 19.56 BGN / 1.95583
+  assert.equal(Core.merge(months, Core.fromV1(list).months).dups, 2);
+  assert.deepEqual(Core.fromV1(null), { months: {}, errors: [] });
+});

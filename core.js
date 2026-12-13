@@ -206,7 +206,24 @@ const Core = (() => {
     return new TextDecoder().decode(plainBuf);
   }
 
+  /* entries of the old v1 page (localStorage mst_transactions): EUR as is, BGN at the fixed rate; other currencies have no fixed rate and are left out */
+  function fromV1(list) {
+    const months = {}, errors = [];
+    (Array.isArray(list) ? list : []).forEach((x, i) => {
+      const cur = x && x.currency, amt = Number(x && x.amount);
+      if (cur !== 'EUR' && cur !== 'BGN') return errors.push(`v1 #${i + 1}: ${cur || '?'} not converted`);
+      const t = checkTx({ desc: x.desc, amt: cur === 'BGN' ? amt / RATE : amt, type: x.type, ts: Date.parse(x.date) });
+      if (typeof t === 'string') return errors.push(`v1 #${i + 1}: ${t}`);
+      // id from the entry itself, so adding the same v1 data twice finds the duplicates
+      t.id = 'v1-' + t.ts + '-' + cents(t.amt);
+      const k = monthKey(t.ts);
+      (months[k] ||= { income: 0, expense: 0, saved: 0, carry: 0, tx: [] }).tx.push(t);
+    });
+    Object.values(months).forEach(totals);
+    return { months, errors };
+  }
+
   return { SCHEMA, cents, eur, monthKey, shift, newId, checkTx, dupKey, totals, net, balance, rebuild, migrate, merge, countTx,
-    checkRecurring, checkGoals, toTxt, parseTxt, toJson, parseJson, toCsv, encrypt, decrypt, isEncrypted, MONTH_RE };
+    checkRecurring, checkGoals, toTxt, parseTxt, toJson, parseJson, toCsv, encrypt, decrypt, isEncrypted, fromV1, MONTH_RE };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
